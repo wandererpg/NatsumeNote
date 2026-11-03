@@ -118,7 +118,7 @@ export function GameEditor({ game, onClose, onSelectImage, onSave, metadata, onR
     <div className="modal-backdrop" role="presentation">
       <section className="settings-panel game-editor" role="dialog" aria-modal="true" aria-labelledby="game-editor-title" data-testid="game-editor">
         <header className="settings-panel__header">
-          <div><p className="eyebrow">GAME FOLDER</p><h2 id="game-editor-title">编辑游戏文件夹</h2></div>
+          <div><h2 id="game-editor-title">编辑游戏文件夹</h2></div>
           <button className="icon-button" type="button" aria-label="关闭" disabled={isSaving || isDeleting} onClick={onClose}><X size={18} aria-hidden="true" /></button>
         </header>
         <div className="settings-panel__body">
@@ -126,7 +126,6 @@ export function GameEditor({ game, onClose, onSelectImage, onSave, metadata, onR
           <label className="settings-field">
             <span>显示名称</span>
             <input value={name} disabled={isSaving || isDeleting} onChange={(event) => setName(event.target.value)} autoFocus />
-            <small></small>
           </label>
           <div className="game-editor__cover-field">
             <span className="settings-field__label">封面图片</span>
@@ -137,7 +136,6 @@ export function GameEditor({ game, onClose, onSelectImage, onSave, metadata, onR
               <div className="game-editor__cover-actions">
                 <button className="button button--ghost" type="button" disabled={isSaving || isDeleting} onClick={() => void chooseImage()}><ImagePlus size={15} aria-hidden="true" />选择图片</button>
                 {game.coverPath && <button className="button button--ghost" type="button" disabled={isSaving || isDeleting} onClick={() => { setSelectedImage(null); setClearCover(true); setCoverSelection(null); }}>移除封面</button>}
-                <small>支持 PNG、JPG、WEBP、GIF</small>
                 {(selectedImage || clearCover) && <button className="button button--ghost" type="button" disabled={isSaving} onClick={() => { setSelectedImage(null); setClearCover(false); }}>撤销封面更改</button>}
               </div>
             </div>

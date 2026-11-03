@@ -51,7 +51,6 @@ export function MetadataPanel(props: MetadataPanelProps) {
     {linkError && <p className="settings-panel__error" role="alert">{linkError}</p>}
     <header className="game-editor__metadata-header"><div>
       <span className="settings-field__label" id="game-editor-metadata-title">网络资料</span>
-      <small>分别选择来源作品，保存后确认关联</small>
     </div>{onRefresh && <button className="button button--ghost button--small" type="button" aria-label="刷新网络资料"
       onClick={onRefresh} disabled={busy || Object.keys(drafts).length > 0}>
       {busy ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}
@@ -89,7 +88,7 @@ export function MetadataPanel(props: MetadataPanelProps) {
         <option value="keep">保留当前封面</option>
         {metadata.sources.filter(item => Boolean(drafts[item.source] ? drafts[item.source]!.candidate.imageUrl : item.imageUrl)).map(item =>
           <option key={item.source} value={item.source}>使用 {labels[item.source]} 封面</option>)}
-      </select><small>{hasLocalCoverDraft ? '本次本地封面编辑优先；保存后可再次更换。' : '网络封面仅在明确选择后替换；作品显示名称保持不变。'}</small>
+      </select>
     </label>}
   </section>;
 }

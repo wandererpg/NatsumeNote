@@ -12,6 +12,7 @@ const TRACK_LIST_OVERSCAN = 8;
 export interface TrackTableProps {
   tracks: Track[];
   playingTrackId?: string | null;
+  showGameName?: boolean;
   onPlayTrack?: (track: Track) => void;
   playTrack?: (track: Track) => void;
   onPlay?: (track: Track) => void;
@@ -33,6 +34,7 @@ export interface TrackTableProps {
 export function TrackTable({
   tracks,
   playingTrackId = null,
+  showGameName = true,
   onPlayTrack,
   playTrack,
   onPlay,
@@ -214,6 +216,7 @@ export function TrackTable({
               track={track}
               index={track.trackNumber || index + 1}
               isPlaying={track.id === playingTrackId}
+              showGameName={showGameName}
               onPlayTrack={onPlayTrack ?? playTrack ?? onPlay ?? onTrackPlay}
               onRename={onRename}
               onDelete={onDelete}

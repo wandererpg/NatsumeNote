@@ -66,13 +66,8 @@ export function TitleBar({
     <header className="title-bar" data-testid="title-bar">
       <div className="title-bar__leading">
         {showBack && <button className="icon-button title-bar__back" type="button" aria-label={copy.back} title={copy.back} onClick={onBack}><ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
-        <div className="brand-mark" aria-hidden="true">
-          <span className="brand-mark__ring" />
-          <span className="brand-mark__dot" />
-        </div>
         <div className="brand-lockup">
           <span className="brand-lockup__name">NatsumeNote <span className="brand-lockup__version" aria-label={`当前版本 ${APP_DISPLAY_VERSION}`}>{APP_DISPLAY_VERSION}</span></span>
-          <span className="brand-lockup__hint">游戏记忆珍藏</span>
         </div>
       </div>
 
@@ -96,7 +91,7 @@ export function TitleBar({
         />
         {searchText ? (
           <button className="icon-button global-search__clear" type="button" aria-label="清除搜索关键词" title="清除搜索关键词（Esc）" onClick={() => { onSearchChange?.(''); searchRef.current?.focus(); }}><X size={14} aria-hidden="true" /></button>
-        ) : <kbd aria-hidden="true">Ctrl K</kbd>}
+        ) : null}
       </label>
 
       <div className="title-bar__actions">
@@ -104,7 +99,6 @@ export function TitleBar({
         <button className="icon-button" type="button" aria-label={copy.settings} title={copy.settings} onClick={onSettingsClick}>
           <Settings2 size={17} strokeWidth={1.8} aria-hidden="true" />
         </button>
-        <span className="window-control-divider" aria-hidden="true" />
         <button className="window-control" type="button" aria-label={copy.minimize} title={copy.minimize} onClick={onMinimize ?? (() => windowAction('minimizeWindow'))}>
           <Minus size={15} aria-hidden="true" />
         </button>

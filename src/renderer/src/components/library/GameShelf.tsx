@@ -1,4 +1,4 @@
-import { ArrowUpRight, Disc3, LibraryBig, MoreHorizontal, Plus, SearchX } from 'lucide-react';
+import { Disc3, MoreHorizontal, Plus, SearchX } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { toCoverUrl } from '../../../../shared/cover-url';
@@ -26,13 +26,7 @@ export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImpor
     <section className="game-shelf" aria-labelledby="game-shelf-title">
       <header className="game-shelf__header">
         <div>
-          <p className="eyebrow">NATSUME ARCHIVE</p>
           <h1 id="game-shelf-title">游戏仓库</h1>
-        </div>
-        <div className="game-shelf__summary" aria-label={`共 ${games.length} 部作品`}>
-          <LibraryBig size={18} aria-hidden="true" />
-          <strong>{games.length}</strong>
-          <span>部作品</span>
         </div>
         <button className="button button--primary game-shelf__import" type="button" onClick={onImport}>
           <Plus size={16} aria-hidden="true" />导入游戏
@@ -63,8 +57,6 @@ export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImpor
                   ) : (
                     <span className="game-poster__fallback"><span>{initials(game.name)}</span></span>
                   )}
-                  <span className="game-poster__scrim" />
-                  <span className="game-poster__enter"><ArrowUpRight size={16} />进入作品</span>
                 </span>
                 <span className="game-poster__caption">
                   <strong title={game.name}>{game.name}</strong>

@@ -44,12 +44,10 @@ export function ScanResult({ result, onClose, onRetry, onSelectMetadata }: ScanR
   return (
     <section className="scan-result" data-testid="scan-result" aria-live="polite">
       <div className="scan-result__hero" aria-hidden="true">
-        <span className="scan-result__halo" />
         <CheckCircle2 size={28} strokeWidth={1.5} />
       </div>
-      <p className="eyebrow">IMPORT COMPLETE</p>
+
       <h2>音乐已经在库里了</h2>
-      <p className="scan-result__description">文件已复制到独立的游戏目录，源文件可以放心移除。</p>
 
       <div className="scan-result__stats" aria-label="导入结果统计">
         <div><FileAudio size={15} aria-hidden="true" /><strong>{result.found}</strong><span>发现</span></div>

@@ -19,7 +19,7 @@ export function BulkTargetPicker({ mode, games, playlists, sourceGameId, busy, o
   return (
     <div className="modal-backdrop bulk-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <section className="bulk-dialog" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="bulk-dialog__heading"><div><p className="eyebrow">批量操作</p><h2>{title}</h2></div><button type="button" aria-label="关闭" disabled={busy} onClick={onClose}>×</button></div>
+        <div className="bulk-dialog__heading"><div><h2>{title}</h2></div><button type="button" aria-label="关闭" disabled={busy} onClick={onClose}>×</button></div>
         <div className="bulk-target-list">
           {targets.length === 0 ? <p className="bulk-dialog__empty">没有可选择的目标</p> : targets.map((target) => (
             <button type="button" key={target.id} aria-label={target.label} disabled={busy} onClick={() => onSelect(target.id)}>

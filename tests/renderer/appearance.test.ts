@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import { toAppearanceStyle } from '../../src/renderer/src/theme/appearance';
-import { THEMES } from '../../src/renderer/src/theme/themes';
+import { getTheme, THEMES } from '../../src/renderer/src/theme/themes';
 import type { AppSettings } from '../../src/shared/types';
 
 describe('renderer appearance model', () => {
+  it('replaces the first two theme slots while preserving saved IDs', () => {
+    expect(getTheme('rain-afterglow')).toMatchObject({ name: '暖灰留白', tone: 'light', primaryTextColor: '#33372e' });
+    expect(getTheme('neon-terminal')).toMatchObject({ name: '浅灰工作区', tone: 'light', primaryTextColor: '#28323e' });
+    expect(getTheme('aquarium-glass').name).toBe('海月玻璃');
+    expect(getTheme('scrapbook-diary').name).toBe('音乐手帐');
+    expect(getTheme('aquarium-glass').primaryTextColor).toBe('#15384a');
+    expect(getTheme('scrapbook-diary').primaryTextColor).toBe('#514451');
+    expect(THEMES.map(theme => theme.name)).not.toContain('雨夜青岚');
+    expect(THEMES.map(theme => theme.name)).not.toContain('霓虹终端');
+  });
   it('registers A and C through H without the rejected light paper theme', () => {
     expect(THEMES.map((theme) => theme.id)).toEqual([
       'rain-afterglow',

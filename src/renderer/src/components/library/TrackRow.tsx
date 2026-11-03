@@ -6,6 +6,7 @@ export interface TrackRowProps {
   track: Track;
   index?: number;
   isPlaying?: boolean;
+  showGameName?: boolean;
   onPlayTrack?: (track: Track) => void;
   playTrack?: (track: Track) => void;
   onPlay?: (track: Track) => void;
@@ -45,6 +46,7 @@ export function TrackRow({
   track,
   index = track.trackNumber,
   isPlaying = false,
+  showGameName = true,
   onPlayTrack,
   playTrack,
   onPlay,
@@ -112,11 +114,11 @@ export function TrackRow({
       <td className="track-row__title-cell">
         <div className="track-row__title" title={track.displayName}>{track.displayName}</div>
         <div className="track-row__filename" title={track.fileName}>
-          {track.gameName && <span className="track-row__work">{track.gameName}</span>}
+          {showGameName && track.gameName && <span className="track-row__work">{track.gameName}</span>}
           <span>{track.fileName}</span>
         </div>
       </td>
-      <td className="track-row__format"><span className="format-pill">{track.format.toUpperCase()}</span></td>
+      <td className="track-row__format">{track.format.toUpperCase()}</td>
       <td className="track-row__duration" data-testid={`track-duration-${track.id}`}>{formatDuration(track.duration)}</td>
       <td className="track-row__size">{formatBytes(track.fileSize)}</td>
       <td className="track-row__actions">

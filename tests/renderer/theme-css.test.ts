@@ -20,7 +20,7 @@ describe('theme CSS contract', () => {
     expect(css).toContain('.app-shell__background-shade');
   });
 
-  it('gives every theme an immersive full-card treatment', () => {
+  it('gives every theme a flat preview without decorative layers', () => {
     for (const id of THEME_IDS) {
       expect(css).toContain(`[data-card-theme="${id}"]`);
     }
@@ -28,6 +28,9 @@ describe('theme CSS contract', () => {
     expect(css).toContain('.theme-card__check');
     expect(css).not.toContain('.theme-card__swatches');
     expect(css).not.toContain('.theme-card__copy small');
+    expect(css).not.toMatch(/(?:repeating-)?(?:linear|radial|conic)-gradient\(/);
+    expect(css).not.toContain('.theme-card::before');
+    expect(css).not.toContain('.theme-card::after');
   });
 
   it('keeps the settings footer visible by constraining the scrollable body', () => {
@@ -39,7 +42,7 @@ describe('theme CSS contract', () => {
     const lastVariant = Math.max(...THEME_IDS.map((id) => css.lastIndexOf(`[data-card-theme="${id}"]`)));
     expect(css.lastIndexOf('.theme-card:hover {')).toBeGreaterThan(lastVariant);
     expect(css.lastIndexOf('.theme-card.is-selected {')).toBeGreaterThan(lastVariant);
-    expect(css).toMatch(/\[data-card-theme="scrapbook-diary"\][^{]*\{[^}]*rotate:\s*-/s);
+    expect(css).not.toMatch(/\[data-card-theme="scrapbook-diary"\][^{]*\{[^}]*rotate:\s*-/s);
   });
 
   it('preserves focus, responsive, and reduced-motion contracts', () => {

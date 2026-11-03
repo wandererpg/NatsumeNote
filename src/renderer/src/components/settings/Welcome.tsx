@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, FolderOpen, LibraryBig, LoaderCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, FolderOpen, LibraryBig, LoaderCircle } from 'lucide-react';
 
 export interface WelcomeProps {
   defaultPath?: string;
@@ -9,8 +9,7 @@ export interface WelcomeProps {
 }
 
 const copy = {
-  title: '\u7ed9\u4f60\u7684\u6e38\u620f\u97f3\u4e50\u4e00\u4e2a\u5b89\u9759\u7684\u5bb6',
-  description: 'NatsumeNote \u4f1a\u628a\u5bfc\u5165\u7684\u97f3\u9891\u590d\u5236\u5230\u72ec\u7acb\u97f3\u4e50\u5e93\u3002\u65ad\u5f00\u7f51\u7edc\u4e5f\u80fd\u64ad\u653e\uff0c\u6e90\u6587\u4ef6\u79fb\u52a8\u540e\u4e0d\u4f1a\u5f71\u54cd\u8fd9\u91cc\u7684\u526f\u672c\u3002',
+  title: '建立音乐库',
   pathLabel: '\u97f3\u4e50\u5e93\u4f4d\u7f6e',
   choose: '\u9009\u62e9\u6587\u4ef6\u5939',
   import: '\u5bfc\u5165\u6e38\u620f\u97f3\u4e50',
@@ -68,10 +67,10 @@ export function Welcome({
   return (
     <section className="welcome-view" data-testid="welcome" aria-labelledby="welcome-title">
       <div className="welcome-view__inner" data-testid="empty-library">
-        <div className="welcome-view__art" aria-hidden="true"><span className="welcome-view__glow" /><span className="welcome-view__ring" /><LibraryBig size={28} strokeWidth={1.4} /><Sparkles className="welcome-view__spark" size={16} /></div>
-        <p className="eyebrow">WELCOME TO NATSUMEMUSIC</p>
+        <div className="welcome-view__art" aria-hidden="true"><LibraryBig size={28} strokeWidth={1.4} /></div>
+
         <h2 id="welcome-title">{copy.title}</h2>
-        <p className="welcome-view__description">{copy.description}</p>
+
         <div className="welcome-view__path-row">
           <div><span className="welcome-view__path-label">{copy.pathLabel}</span><code title={libraryPath}>{libraryPath}</code></div>
           <button className="button button--ghost" type="button" onClick={() => void chooseFolder()} disabled={isPicking || isSaving}>{isPicking ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <FolderOpen size={14} aria-hidden="true" />}{copy.choose}</button>

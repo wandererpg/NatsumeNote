@@ -134,12 +134,12 @@ export function SettingsPanel({ settings, onClose, onSelectFolder, onSelectBackg
   return (
     <div className="modal-backdrop" role="presentation">
       <section ref={dialogRef} className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabIndex={-1} data-testid="settings-panel">
-        <header className="settings-panel__header"><div><p className="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">设置</h2><p className="settings-panel__intro"></p></div><button className="icon-button" type="button" aria-label="关闭设置" onClick={() => void cancel()} disabled={isSaving || isCancelling || isSyncing}><X size={18} aria-hidden="true" /></button></header>
+        <header className="settings-panel__header"><div><h2 id="settings-title">设置</h2></div><button className="icon-button" type="button" aria-label="关闭设置" onClick={() => void cancel()} disabled={isSaving || isCancelling || isSyncing}><X size={18} aria-hidden="true" /></button></header>
         <div className="settings-panel__body">
           <section className="settings-group" aria-labelledby="settings-library-title">
           <div className="settings-group__heading"><FolderOpen size={18} aria-hidden="true" /><h3 id="settings-library-title">音乐库</h3></div>
           <label className="settings-field"><span>音乐库位置</span><div className="settings-field__path"><input value={libraryPath} onChange={(event) => setLibraryPath(event.target.value)} aria-label="音乐库位置" /><button className="button button--ghost" type="button" onClick={() => void chooseFolder()} disabled={isPicking || isSaving || isSyncing}>{isPicking ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <FolderOpen size={14} aria-hidden="true" />}浏览</button></div></label>
-          <div className="settings-library-actions"><small>更换目录时会扫描歌曲。仅修改外观、音量或播放模式会直接保存。</small><button className="button button--ghost" type="button" onClick={() => void save(true)} disabled={isPicking || isSaving || isCancelling || isSyncing}>重新扫描歌曲</button></div>
+          <div className="settings-library-actions"><button className="button button--ghost" type="button" onClick={() => void save(true)} disabled={isPicking || isSaving || isCancelling || isSyncing}>重新扫描歌曲</button></div>
           </section>
           <section className="settings-group" aria-labelledby="settings-playback-title">
           <div className="settings-group__heading"><Volume2 size={18} aria-hidden="true" /><h3 id="settings-playback-title">播放偏好</h3></div>
@@ -149,7 +149,7 @@ export function SettingsPanel({ settings, onClose, onSelectFolder, onSelectBackg
           </div>
           </section>
           <section className="appearance-settings" aria-labelledby="appearance-title">
-            <div className="settings-group__heading"><Palette size={18} aria-hidden="true" /><h3 id="appearance-title">软件外观</h3><span>选择主题，即时预览</span></div>
+            <div className="settings-group__heading"><Palette size={18} aria-hidden="true" /><h3 id="appearance-title">软件外观</h3></div>
             <div className="theme-grid" role="radiogroup" aria-label="软件主题">
               {THEMES.map((theme) => (
                 <label
@@ -171,7 +171,7 @@ export function SettingsPanel({ settings, onClose, onSelectFolder, onSelectBackg
               <button className="button button--ghost" type="button" onClick={() => previewAppearance(themeId, background, null)} disabled={isSaving || isCancelling || isSyncing}>恢复主题颜色</button>
             </div>
             <div className="background-settings">
-              <div className="background-settings__heading"><div><strong>全局自定义背景</strong><small>{background.imagePath ?? '当前使用主题自带背景'}</small></div><div><button className="button button--ghost" type="button" onClick={() => void chooseBackground()} disabled={!onSelectBackground || isPicking || isSaving}>{isPicking ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}导入背景图片</button>{background.imagePath && <button className="icon-button" type="button" aria-label="移除背景图片" onClick={() => previewAppearance(themeId, { ...background, imagePath: null })}><Trash2 size={15} aria-hidden="true" /></button>}</div></div>
+              <div className="background-settings__heading"><div><strong>全局自定义背景</strong>{background.imagePath && <small title={background.imagePath}>{background.imagePath}</small>}</div><div><button className="button button--ghost" type="button" onClick={() => void chooseBackground()} disabled={!onSelectBackground || isPicking || isSaving}>{isPicking ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}导入背景图片</button>{background.imagePath && <button className="icon-button" type="button" aria-label="移除背景图片" onClick={() => previewAppearance(themeId, { ...background, imagePath: null })}><Trash2 size={15} aria-hidden="true" /></button>}</div></div>
               <div className="background-sliders">
                 <label><span>背景模糊度 <strong>{background.blur}px</strong></span><input type="range" min={0} max={40} step={1} value={background.blur} onChange={(event) => changeBackground('blur', Number(event.target.value))} aria-label="背景模糊度" /></label>
                 <label><span>遮罩强度 <strong>{Math.round(background.dim * 100)}%</strong></span><input type="range" min={0} max={0.85} step={0.01} value={background.dim} onChange={(event) => changeBackground('dim', Number(event.target.value))} aria-label="背景遮罩强度" /></label>

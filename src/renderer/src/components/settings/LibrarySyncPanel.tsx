@@ -38,8 +38,6 @@ export function LibrarySyncPanel({ disabled = false, onBusyChange }: { disabled?
   });
   return <section className="settings-group sync-panel" aria-labelledby="sync-title" aria-busy={busy}>
     <div className="settings-group__heading"><ArrowDownToLine size={18} aria-hidden="true" /><h3 id="sync-title">两端数据同步</h3></div>
-    <p>在另一端导出同步文件夹，再选择其中的 manifest.json 预览并合并。包括歌曲文件、收藏、播放列表和作品资料。</p>
-    <p className="sync-panel__hint">合并会保留本地作品名称、手账、设置和已有记录；播放列表合并成员，两端的删除操作不会传播。同步文件夹可能较大，请保留充足空间。</p>
     <div className="sync-panel__actions">
       <button type="button" className="button button--ghost" disabled={busy || disabled} onClick={() => void exporting()}><ArrowUpFromLine size={15} aria-hidden="true" />导出同步文件夹</button>
       <button type="button" className="button button--ghost" disabled={busy || disabled} onClick={() => void selecting()}><ArrowDownToLine size={15} aria-hidden="true" />选择同步包并预览</button>

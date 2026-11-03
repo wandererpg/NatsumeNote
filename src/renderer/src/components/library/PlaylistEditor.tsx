@@ -31,7 +31,7 @@ export function PlaylistEditor({ onClose, onSave }: PlaylistEditorProps) {
     <div className="modal-backdrop" role="presentation">
       <section className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="playlist-editor-title" data-testid="playlist-editor">
         <header className="settings-panel__header">
-          <div><p className="eyebrow">PLAYLIST</p><h2 id="playlist-editor-title">新建播放列表</h2></div>
+          <div><h2 id="playlist-editor-title">新建播放列表</h2></div>
           <button className="icon-button" type="button" aria-label="关闭" onClick={onClose}><X size={18} aria-hidden="true" /></button>
         </header>
         <div className="settings-panel__body">

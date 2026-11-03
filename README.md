@@ -6,6 +6,12 @@ NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账�
 
 源码仓库：[github.com/wandererpg/NatsumeNote](https://github.com/wandererpg/NatsumeNote)
 
+## 开发版界面同步（2026-11-04）
+
+已同步 NatsumeMusic 0.2.3 的界面精简及主题调整：暖灰留白、浅灰工作区替换原来的前两个主题，保留海月玻璃的浅蓝和音乐手帐的浅粉；音乐筛选、文件夹切换和加载反馈继续可用。NatsumeNote 的作品资料、游玩记录和手账功能保留。
+
+这部分目前通过 `npm run dev` 查看，尚未打包到已发布的 `v_1.2` 安装版。前后截图及验证记录见 [音乐界面同步](docs/design/music-ui-sync/README.md)。
+
 ## v_1.2 更新内容
 
 - 美化手账页面导航、工具栏、属性面板与卡片排版，优化过渡动画、键盘操作和编辑保存。

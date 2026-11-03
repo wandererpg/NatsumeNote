@@ -54,7 +54,7 @@ describe('scan and settings surfaces', () => {
     expect(window.galMusic.setSetting).toHaveBeenCalledWith('voice_threshold_seconds', '12.5');
   });
 
-  it('explains SM2MPX music containers and keeps music-only import defaults', async () => {
+  it('keeps format help on demand and preserves music-only import defaults', async () => {
     window.galMusic = {
       selectFolder: vi.fn().mockResolvedValue('D:/BaiduNetdiskDownload/h/家族計画 ～追憶～'),
       getSettings: vi.fn().mockResolvedValue({
@@ -68,7 +68,8 @@ describe('scan and settings surfaces', () => {
 
     render(<ScanDialog onClose={vi.fn()} />);
 
-    expect(await screen.findByText(/SM2MPX.*WMSC/)).toBeInTheDocument();
+    expect(await screen.findByTitle(/SM2MPX.*WMSC/)).toBeInTheDocument();
+    expect(screen.queryByText(/SM2MPX.*WMSC/)).not.toBeInTheDocument();
     expect(await screen.findByRole('checkbox', { name: /导入语音/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /深度扫描归档/ })).toBeChecked();
   });
@@ -195,7 +196,7 @@ describe('scan and settings surfaces', () => {
     );
 
     expect(screen.queryByRole('radio', { name: /月白樱纸/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: /霓虹终端/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /浅灰工作区/ }));
     expect(onAppearancePreview).toHaveBeenLastCalledWith(expect.objectContaining({ themeId: 'neon-terminal' }));
 
     fireEvent.click(screen.getByRole('button', { name: /导入背景图片/ }));

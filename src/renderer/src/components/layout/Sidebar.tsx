@@ -66,8 +66,6 @@ export function Sidebar({
             >
               <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>
-              {id === 'library' && games.length > 0 && <span className="sidebar__count">{games.length}</span>}
-              {id === 'playlists' && playlists.length > 0 && <span className="sidebar__count">{playlists.length}</span>}
             </button>
           ))}
         </nav>
@@ -76,13 +74,12 @@ export function Sidebar({
           <div className="sidebar__collection-panel">
             <div className="sidebar__section-heading">
               <span>我的播放列表</span>
-              <span className="sidebar__section-rule" aria-hidden="true" />
               <button className="icon-button icon-button--small" type="button" aria-label="新建播放列表" title="新建播放列表" onClick={onCreatePlaylist}>
                 <Plus size={14} aria-hidden="true" />
               </button>
             </div>
             {playlists.length === 0 ? (
-              <p className="sidebar__collection-empty">点击加号创建播放列表</p>
+              <p className="sidebar__collection-empty">暂无播放列表</p>
             ) : (
               <div className="playlist-list" data-testid="playlist-list">
                 {playlists.map((playlist) => (
@@ -105,8 +102,6 @@ export function Sidebar({
           <>
             {showGames && <div className="sidebar__section-heading">
               <span>我的游戏</span>
-              <span className="sidebar__section-rule" aria-hidden="true" />
-              <span className="sidebar__game-count">{games.length.toString().padStart(2, '0')}</span>
             </div>}
             {showGames && <GameList games={games} selectedGameId={selectedGameId} onSelectGame={onSelectGame} onEditGame={onEditGame} />}
           </>
@@ -117,7 +112,6 @@ export function Sidebar({
         <button className="import-button" type="button" aria-label="从文件夹导入" onClick={onImport}>
           <span className="import-button__icon"><FolderPlus size={16} strokeWidth={1.8} aria-hidden="true" /></span>
           <span>导入游戏数据</span>
-          <Plus className="import-button__plus" size={15} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </div>
     </aside>

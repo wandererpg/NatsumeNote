@@ -67,7 +67,6 @@ export function GameList({
                 <img src={coverUrl(game.coverPath)} alt="" />
               ) : (
                 <>
-                  <span className="game-list__cover-orb" />
                   <span className="game-list__initials">{initials(game.name)}</span>
                 </>
               )}

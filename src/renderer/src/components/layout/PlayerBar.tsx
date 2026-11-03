@@ -116,18 +116,12 @@ export function PlayerBar({
       <div className="player-bar__track">
         <div className="player-bar__art" aria-hidden="true">
           {currentTrack && coverPath ? <img src={toCoverUrl(coverPath)} alt="" /> : currentTrack ? (
-            <><span className="player-bar__art-orb" /><span className="player-bar__art-initials">{initials(currentTrack.displayName)}</span></>
+            <span className="player-bar__art-initials">{initials(currentTrack.displayName)}</span>
           ) : <Music2 className="player-bar__art-empty" size={24} strokeWidth={1.5} aria-hidden="true" />}
         </div>
         <div className="player-bar__track-copy">
-          <span className="player-bar__eyebrow">{currentTrack ? '正在播放' : '从一首歌开始'}</span>
           <span className="player-bar__title" title={currentTrack?.displayName ?? undefined}>{currentTrack?.displayName ?? '尚未播放曲目'}</span>
           {currentTrack?.gameName && <span className="player-bar__work" title={currentTrack.gameName}>{currentTrack.gameName}</span>}
-          <span className="player-bar__meta">
-            {currentTrack ? (
-              <>{currentTrack.format.toUpperCase()} · {formatDuration(currentTrack.duration)}</>
-            ) : '从列表中选择一首曲目'}
-          </span>
         </div>
       </div>
 

@@ -107,6 +107,7 @@ describe('renderer shell', () => {
     fireEvent.click(screen.getByRole('button', { name: '打开音乐空间' }));
     expect(await screen.findByTestId(`track-row-${track.id}`)).toBeInTheDocument();
     expect(screen.getByText(track.displayName)).toBeInTheDocument();
+    expect(screen.getByTestId(`track-row-${track.id}`).querySelector('.track-row__work')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '打开手账空间' }));
     expect(await screen.findByRole('region', { name: '作品手账' })).toBeInTheDocument();
   });
@@ -165,6 +166,15 @@ describe('renderer shell', () => {
     expect(screen.queryByText(/双击即可播放/)).not.toBeInTheDocument();
     expect(screen.queryByText('按曲目编号')).not.toBeInTheDocument();
     expect(screen.queryByText('仅保存在本机')).not.toBeInTheDocument();
+    expect(document.querySelector('.eyebrow, .app-shell__backdrop, .brand-mark, .brand-lockup__hint')).toBeNull();
+  });
+
+  it('retains the work name when tracks from multiple works can appear together', async () => {
+    mockGalMusic([game], [track]);
+    render(<App />);
+    fireEvent.click(await screen.findByTestId('sidebar-nav-recent'));
+    const row = await screen.findByTestId(`track-row-${track.id}`);
+    expect(row.querySelector('.track-row__work')).toHaveTextContent(game.name);
   });
 
   it('uses the archive shell without expensive SVG refraction', async () => {

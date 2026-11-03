@@ -9,7 +9,7 @@ export function BulkDeleteDialog({ count, busy, onConfirm, onClose }: BulkDelete
   return (
     <div className="modal-backdrop bulk-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <section className="bulk-dialog bulk-delete-dialog" role="dialog" aria-modal="true" aria-label="删除所选曲目">
-        <div className="bulk-dialog__heading"><div><p className="eyebrow">删除曲目</p><h2>如何处理这 {count} 首曲目？</h2></div><button type="button" aria-label="关闭" disabled={busy} onClick={onClose}>×</button></div>
+        <div className="bulk-dialog__heading"><div><h2>如何处理这 {count} 首曲目？</h2></div><button type="button" aria-label="关闭" disabled={busy} onClick={onClose}>×</button></div>
         <p>从音乐库移除后无法撤销。你可以选择是否同时删除电脑上的音频文件。</p>
         <div className="bulk-delete-dialog__actions">
           <button type="button" className="button button--ghost" disabled={busy} onClick={() => onConfirm(false)}>保留硬盘文件</button>

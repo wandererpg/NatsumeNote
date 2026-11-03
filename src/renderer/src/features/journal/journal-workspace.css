@@ -7,11 +7,11 @@
   flex-direction: column;
   margin: 4px 0 22px;
   overflow: clip;
-  border: 1px solid var(--line-strong);
+  border: 0;
   border-radius: 18px;
   color: var(--paper-0);
   background: var(--panel-strong);
-  box-shadow: 0 16px 44px rgb(0 0 0 / .09);
+  box-shadow: none;
 }
 
 .journal-workspace button, .journal-workspace summary { -webkit-app-region: no-drag; }
@@ -56,7 +56,7 @@
 .journal-page-tab > span:first-child { color: var(--muted-1); font-size: 11px; font-variant-numeric: tabular-nums; }
 .journal-page-tab > strong { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .journal-page-tab:hover { color: var(--paper-0); background: color-mix(in srgb, var(--paper-0) 4%, transparent); }
-.journal-page-tab.is-active { border-bottom-color: var(--teal-0); color: var(--teal-0); background: linear-gradient(0deg, color-mix(in srgb, var(--teal-0) 9%, transparent), transparent); }
+.journal-page-tab.is-active { border-bottom-color: var(--teal-0); color: var(--teal-0); background: color-mix(in srgb, var(--teal-0) 9%, transparent); }
 .journal-page-tab.is-active > strong { font-weight: 650; }
 .journal-page-tab.is-active > span:first-child { color: var(--teal-0); }
 .journal-page-tab__dot { width: 4px; height: 4px; flex: 0 0 auto; border-radius: 50%; background: var(--teal-0); }

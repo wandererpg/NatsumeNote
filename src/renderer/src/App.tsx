@@ -1,8 +1,8 @@
 import { Sidebar } from './components/layout/Sidebar';
 import { PlaylistEditor } from './components/library/PlaylistEditor';
-import { AlertCircle, ArrowLeft, BookOpen, Clock3, Disc3, FolderOpen, Info, Music2, Pencil } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, Clock3, Disc3, Info, Music2, Pencil } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Import, LibraryBig, Play } from 'lucide-react';
+import { Import, Play } from 'lucide-react';
 
 import type { LibrarySection, Playlist, AppSettings, BulkTrackOperation, Game, GameMetadataSummary, GameUpdate, MetadataSource, ScanResult, Track, TrackKind } from '../../shared/types';
 import { TrackTable } from './components/library/TrackTable';
@@ -519,7 +519,6 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
       onKeyDownCapture={event => { event.currentTarget.dataset.inputModality = 'keyboard'; }}>
       <div className="app-shell__user-background" aria-hidden="true" />
       <div className="app-shell__background-shade" aria-hidden="true" />
-      <div className="app-shell__backdrop" aria-hidden="true"><span /><span /><span /></div>
       <TitleBar
         searchText={searchText}
         onSearchChange={setSearchText}
@@ -578,7 +577,6 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
                 <header className="game-room__hero">
                   <button className="game-room__back" type="button" onClick={returnToShelf}><ArrowLeft size={16} aria-hidden="true" />游戏仓库</button>
                   <div className="game-room__identity">
-                    <p className="eyebrow">SELECTED MEMORY</p>
                     <h1>{selectedGame.name}</h1>
                     <span><Disc3 size={13} aria-hidden="true" />{selectedGame.trackCount} 首曲目</span>
                   </div>
@@ -619,10 +617,9 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
                       ) : tracks.length === 0 ? (
                         <EmptyState tone="tracks" title={searchText ? '没有匹配的曲目' : '这部作品暂无曲目'} description={searchText ? '换个关键词试试，或清空搜索返回当前列表。' : '导入音乐后，曲目会显示在这部作品的音乐空间。'} actionLabel={searchText ? '清空搜索' : '导入曲目'} onAction={() => searchText ? setSearchText('') : handleImport()} />
                       ) : (
-                        <section className="track-section" aria-labelledby="track-section-title">
-                          <div className="track-section__heading"><div><h2 id="track-section-title">作品音乐</h2><span>{tracks.length} 首曲目</span></div><div className="track-section__tools"><button className="icon-button icon-button--small" type="button" aria-label="打开曲目文件夹" title="打开曲目文件夹" onClick={() => currentTrack && void handleOpenFolder(currentTrack)}><FolderOpen size={15} aria-hidden="true" /></button></div></div>
+                        <section className="track-section" aria-label="曲目">
                           {selectionEnabled && selectedTrackIds.size > 0 && <BulkTrackToolbar count={selectedTrackIds.size} busy={bulkBusy} onFavorite={() => { void runBulk({ type: 'favorite', isFavorite: true }); }} onUnfavorite={() => { void runBulk({ type: 'favorite', isFavorite: false }); }} onMove={() => setBulkDialog('move')} onAddToPlaylist={() => setBulkDialog('playlist')} onDelete={() => setBulkDialog('delete')} onClear={() => setSelectedTrackIds(new Set())} />}
-                          <TrackTable tracks={tracks} playingTrackId={isPlaying ? currentTrack?.id : null} onPlayTrack={activateTrack} onRename={(track) => { setEditingTrack(track); setCurrentModal('track-edit'); }} onToggleFavorite={(track) => { void toggleFavorite(track); }} onAddToPlaylist={(track) => { setPlaylistTrack(track); setCurrentModal('playlist-add'); }} onDelete={(track) => void deleteTrack(track.id)} onOpenFolder={handleOpenFolder} selectionEnabled={selectionEnabled} selectedTrackIds={selectedTrackIds} onSelectionChange={setSelectedTrackIds} selectionDisabled={bulkBusy} scrollContainerRef={mainContentRef}
+                          <TrackTable tracks={tracks} showGameName={false} playingTrackId={isPlaying ? currentTrack?.id : null} onPlayTrack={activateTrack} onRename={(track) => { setEditingTrack(track); setCurrentModal('track-edit'); }} onToggleFavorite={(track) => { void toggleFavorite(track); }} onAddToPlaylist={(track) => { setPlaylistTrack(track); setCurrentModal('playlist-add'); }} onDelete={(track) => void deleteTrack(track.id)} onOpenFolder={handleOpenFolder} selectionEnabled={selectionEnabled} selectedTrackIds={selectedTrackIds} onSelectionChange={setSelectedTrackIds} selectionDisabled={bulkBusy} scrollContainerRef={mainContentRef}
                                 scrollResetKey={`${viewKey}:${searchText}:${trackKindFilter ?? ''}:${gameViewMode}`} />
                         </section>
                       )}

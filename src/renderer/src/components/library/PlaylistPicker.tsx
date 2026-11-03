@@ -14,7 +14,7 @@ export function PlaylistPicker({ track, playlists, onClose, onSelect }: Playlist
     <div className="modal-backdrop" role="presentation">
       <section className="settings-panel playlist-picker" role="dialog" aria-modal="true" aria-labelledby="playlist-picker-title" data-testid="playlist-picker">
         <header className="settings-panel__header">
-          <div><p className="eyebrow">ADD TO PLAYLIST</p><h2 id="playlist-picker-title">选择播放列表</h2><small>{track.displayName}</small></div>
+          <div><h2 id="playlist-picker-title">选择播放列表</h2><small>{track.displayName}</small></div>
           <button className="icon-button" type="button" aria-label="关闭" onClick={onClose}><X size={18} aria-hidden="true" /></button>
         </header>
         <div className="settings-panel__body">

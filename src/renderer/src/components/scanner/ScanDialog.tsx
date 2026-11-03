@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, ChevronDown, FolderOpen, LoaderCircle, X } from 'lucide-react';
+import { AlertCircle, Check, FolderOpen, LoaderCircle, X } from 'lucide-react';
 
 import type { GalMusicAPI } from '../../../../shared/ipc';
 import type { ScanProgress, ScanResult, ScanResultEvent } from '../../../../shared/types';
@@ -168,7 +168,7 @@ export function ScanDialog({ onClose, onCompleted, onSelectMetadata, defaultDeep
     <div className="modal-backdrop" role="presentation">
       <section className="scan-dialog" role="dialog" aria-modal="true" aria-labelledby="scan-dialog-title" data-testid="scan-dialog">
         <header className="scan-dialog__header">
-          <div><p className="eyebrow">LOCAL IMPORT</p><h2 id="scan-dialog-title">导入游戏音乐</h2></div>
+          <div><h2 id="scan-dialog-title">导入游戏音乐</h2></div>
           <button className="icon-button" type="button" aria-label="关闭导入窗口" onClick={close}><X size={18} aria-hidden="true" /></button>
         </header>
 
@@ -178,7 +178,7 @@ export function ScanDialog({ onClose, onCompleted, onSelectMetadata, defaultDeep
           <>
             <div className="scan-dialog__body">
               <div className="scan-dialog__source">
-                <div className="scan-dialog__field-heading"><label htmlFor="scan-source">游戏文件夹</label><span>支持嵌套目录、普通归档与无扩展名游戏容器</span></div>
+                <div className="scan-dialog__field-heading"><label htmlFor="scan-source">游戏文件夹</label></div>
                 <div className="scan-dialog__path-field">
                   <FolderOpen size={16} aria-hidden="true" />
                   <input id="scan-source" value={sourcePath} placeholder="选择包含游戏资源的文件夹" readOnly aria-label="游戏文件夹" />
@@ -187,12 +187,12 @@ export function ScanDialog({ onClose, onCompleted, onSelectMetadata, defaultDeep
               </div>
 
               <label className="scan-dialog__field">
-                <span className="scan-dialog__field-heading"><span>游戏名称</span><small>会显示在左侧游戏列表</small></span>
+                <span className="scan-dialog__field-heading"><span>游戏名称</span></span>
                 <input value={gameName} onChange={(event) => setGameName(event.target.value)} placeholder="例如：ATRI -My Dear Moments-" disabled={phase === 'running'} />
               </label>
 
               <label className="scan-dialog__field">
-                <span className="scan-dialog__field-heading"><span>语音时长阈值</span><small>支持小数秒</small></span>
+                <span className="scan-dialog__field-heading"><span>语音时长阈值（秒）</span></span>
                 <input
                   aria-label="语音时长阈值"
                   type="number"
@@ -210,14 +210,14 @@ export function ScanDialog({ onClose, onCompleted, onSelectMetadata, defaultDeep
               <label className="scan-dialog__check">
                 <input type="checkbox" checked={deepScan} onChange={(event) => setDeepScan(event.target.checked)} disabled={phase === 'running'} />
                 <span className="scan-dialog__check-mark"><Check size={12} aria-hidden="true" /></span>
-                <span><strong>深度扫描归档</strong><small>读取 .afa / .xp3 / .rpa / .arc / .pak，支持 BGI 无扩展名音频和 SM2MPX/WMSC 音乐容器</small></span>
-                <ChevronDown size={14} className="scan-dialog__check-chevron" aria-hidden="true" />
+                <span title="读取 .afa / .xp3 / .rpa / .arc / .pak、BGI 无扩展名音频和 SM2MPX/WMSC 音乐容器"><strong>深度扫描归档</strong></span>
+
               </label>
 
               <label className="scan-dialog__check">
                 <input type="checkbox" checked={includeVoice} onChange={(event) => setIncludeVoice(event.target.checked)} disabled={phase === 'running'} />
                 <span className="scan-dialog__check-mark"><Check size={12} aria-hidden="true" /></span>
-                <span><strong>导入语音</strong><small>{hasValidVoiceThreshold ? `${voiceThresholdSeconds} 秒` : '阈值'}及以下或无法识别时长的音频会归为语音；VOICE1/VOICE2 和 *Voice.afa 默认不导入</small></span>
+                <span title="时长不超过阈值或时长未知的音频归为语音；VOICE1/VOICE2 和 *Voice.afa 默认不导入"><strong>导入语音</strong></span>
               </label>
 
               {phase === 'running' && <ScanProgressView progress={progress} />}

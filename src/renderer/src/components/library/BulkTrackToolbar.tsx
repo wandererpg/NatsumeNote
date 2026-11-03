@@ -17,7 +17,6 @@ export function BulkTrackToolbar({
   return (
     <div className="bulk-track-toolbar" role="toolbar" aria-label="批量曲目操作">
       <strong>已选择 {count} 首</strong>
-      <span className="bulk-track-toolbar__divider" aria-hidden="true" />
       <button type="button" disabled={busy} aria-label="收藏所选曲目" onClick={onFavorite}><Heart size={15} aria-hidden="true" />收藏</button>
       <button type="button" disabled={busy} aria-label="取消收藏所选曲目" onClick={onUnfavorite}><HeartOff size={15} aria-hidden="true" />取消收藏</button>
       <button type="button" disabled={busy} aria-label="移动所选曲目" onClick={onMove}><MoveRight size={15} aria-hidden="true" />移动到…</button>

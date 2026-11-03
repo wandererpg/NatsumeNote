@@ -79,7 +79,7 @@ describe('app appearance integration', () => {
     render(<App />);
     await waitFor(() => expect(screen.getByTestId('app-shell')).toHaveAttribute('data-theme', 'amber-film'));
     fireEvent.click(screen.getByRole('button', { name: '设置' }));
-    fireEvent.click(await screen.findByRole('radio', { name: /霓虹终端/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /浅灰工作区/ }));
     const getGames = vi.fn(() => new Promise<never>(() => {}));
     window.galMusic.getGames = getGames;
     fireEvent.click(screen.getByRole('button', { name: /保存设置/ }));
@@ -95,7 +95,7 @@ describe('app appearance integration', () => {
     expect(shell.getAttribute('style')).toContain('--user-background-position: 40% 65%');
 
     fireEvent.click(screen.getByRole('button', { name: '设置' }));
-    fireEvent.click(await screen.findByRole('radio', { name: /霓虹终端/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /浅灰工作区/ }));
     expect(shell).toHaveAttribute('data-theme', 'neon-terminal');
 
     fireEvent.click(screen.getByRole('button', { name: /保存设置/ }));

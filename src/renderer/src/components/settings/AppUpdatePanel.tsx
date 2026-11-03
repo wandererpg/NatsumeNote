@@ -42,7 +42,6 @@ export function AppUpdatePanel() {
         {state?.canInstall && <button type="button" className="button button--primary" disabled={busy} onClick={() => void act(() => usePlayerStore.getState().installUpdate())}>重启更新</button>}
         <button type="button" className="button button--ghost" disabled={!api.openUpdateDownloads} onClick={() => void act(() => api.openUpdateDownloads!())}>手动下载</button>
       </div>
-      <small>下载期间可以继续播放。重启更新前会保存进度并备份音乐库；重启后保持暂停。稍后更新可直接关闭设置。</small>
       {error && <p className="settings-panel__error" role="alert">{error}</p>}
     </section>
   );

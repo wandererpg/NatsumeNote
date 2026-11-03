@@ -69,7 +69,7 @@ export function MetadataPicker({ source, gameName, onBack, onChoose, onSearch, o
   return <section className="metadata-picker" aria-label={`选择 ${label} 作品`}>
     <header className="metadata-picker__header">
       <button className="button button--ghost button--small" type="button" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" />返回编辑</button>
-      <div><strong>选择作品 · {label}</strong><small>确认所选条目对应本篇、续作或重制版</small></div>
+      <div><strong>选择作品 · {label}</strong></div>
     </header>
     <form className="metadata-picker__search" onSubmit={event => { event.preventDefault(); void search(false); }}>
       <label className="settings-field"><span>搜索名称</span><input value={query} onChange={event => setQuery(event.target.value)} maxLength={500} /></label>
@@ -84,7 +84,7 @@ export function MetadataPicker({ source, gameName, onBack, onChoose, onSearch, o
     {error && <p className="settings-panel__error" role="alert">{error}</p>}
     <div className="metadata-picker__columns">
       <div className="metadata-picker__results" role="radiogroup" aria-label="候选作品">
-        <small>{candidates.length ? `${candidates.length} 个候选 · 请选择作品` : '尚无候选，可修改名称搜索或输入链接'}</small>
+        {candidates.length === 0 && <p>暂无候选作品</p>}
         {candidates.map(candidate => <label className={`metadata-picker__candidate${chosen?.externalId === candidate.externalId ? ' is-selected' : ''}`} key={candidate.candidateId}>
           <input type="radio" name="metadata-candidate" checked={chosen?.externalId === candidate.externalId} disabled={busy}
             onChange={() => void choose(candidate)} aria-label={`${candidate.titleCn || candidate.title} ${candidate.externalId}`} />
@@ -112,7 +112,7 @@ export function MetadataPicker({ source, gameName, onBack, onChoose, onSearch, o
         </> : <p>选择左侧候选，查看作品资料。</p>}
       </aside>
     </div>
-    <footer className="metadata-picker__actions"><small>选择后需在编辑器中保存更改</small>
+    <footer className="metadata-picker__actions">
       <button className="button button--ghost" type="button" onClick={onBack}>取消选择</button>
       <button className="button button--primary" type="button" disabled={!chosen || busy} onClick={() => { if (chosen) onChoose(chosen, revision); }}>使用此作品</button>
     </footer>
