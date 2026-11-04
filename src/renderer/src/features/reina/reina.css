@@ -2,14 +2,6 @@
    Uses the app theme variables from `src/renderer/src/styles/globals.css`.
    No animation libraries, no keyframes beyond the global `.spin` utility. */
 
-.library-tag-filter {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--panel-soft);
-}
-
 .reina-panel {
   display: flex;
   flex-direction: column;

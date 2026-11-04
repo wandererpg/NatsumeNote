@@ -16,7 +16,7 @@ import { BulkTargetPicker } from './components/library/BulkTargetPicker';
 import { BulkTrackToolbar } from './components/library/BulkTrackToolbar';
 import { GameOverview } from './components/library/GameOverview';
 import { GameShelf } from './components/library/GameShelf';
-import { TagChips } from './features/reina/TagChips';
+import { GameTagFilter } from './components/library/GameTagFilter';
 import { ReinaGamePanel } from './features/reina/ReinaGamePanel';
 import { useGameTagFilter } from './hooks/useGameTagFilter';
 import { useGameMetadata } from './hooks/useGameMetadata';
@@ -557,21 +557,26 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
                     scrollContainerRef={mainContentRef} scrollResetKey={viewKey} onOpenFolder={handleOpenFolder} />}
               </section>
             ) : !selectedGame ? (
-              <>
-              {gameTagFilter.supported && (gameTagFilter.tags.length > 0 || gameTagFilter.selected.length > 0) && (
-                <section className="library-tag-filter" aria-label="按作品标签筛选" aria-busy={gameTagFilter.loading}>
-                  <TagChips tags={gameTagFilter.tags} selected={gameTagFilter.selected} onToggle={gameTagFilter.toggle} onClear={gameTagFilter.clear} />
-                </section>
-              )}
-              {gameTagFilter.error && <p role="alert">{gameTagFilter.error} <button type="button" className="button button--ghost" onClick={gameTagFilter.retry}>重试</button></p>}
-              {gameTagFilter.pendingFilter ? (gameTagFilter.loading ? <p className="loading-state" role="status"><span className="loading-state__spinner" />正在筛选作品…</p> : null) : <GameShelf
+              <GameShelf
                 games={gameTagFilter.filteredGames}
                 searchText={searchText}
                 onSelectGame={selectGame}
                 onEditGame={(game) => { void openGameEditor(game); }}
                 onImport={handleImport}
-              />}
-              </>
+                filterControl={gameTagFilter.supported && <GameTagFilter
+                  tags={gameTagFilter.tags}
+                  selected={gameTagFilter.selected}
+                  loading={gameTagFilter.loading}
+                  error={gameTagFilter.error}
+                  onApply={gameTagFilter.apply}
+                  onRetry={gameTagFilter.retry}
+                />}
+                listStatus={gameTagFilter.pendingFilter && gameTagFilter.error ? (
+                  <p role="alert">{gameTagFilter.error} <button type="button" className="button button--ghost" onClick={gameTagFilter.retry}>重试</button></p>
+                ) : gameTagFilter.pendingFilter ? (
+                  <p className="loading-state" role="status"><span className="loading-state__spinner" />正在筛选作品…</p>
+                ) : undefined}
+              />
             ) : (
               <div className="game-room library-view" key={`${viewKey}:${gameViewMode}`}>
                 <header className="game-room__hero">

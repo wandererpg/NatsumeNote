@@ -36,7 +36,8 @@ export function useGameTagFilter(games: Game[], refreshKey?: unknown) {
   }, [games, selected, revision, supported, refreshKey]);
   const toggle = useCallback((name: string) => setSelected(previous => previous.includes(name) ? previous.filter(item => item !== name) : [...previous, name]), []);
   const clear = useCallback(() => setSelected([]), []);
+  const apply = useCallback((keys: string[]) => setSelected([...new Set(keys)]), []);
   const filteredGames = useMemo(() => selected.length && ids ? games.filter(game => ids.has(game.id)) : games, [games, selected.length, ids]);
   const retry = useCallback(() => setRevision(value => value + 1), []);
-  return { tags, selected, toggle, clear, filteredGames, loading, error, supported, pendingFilter: selected.length > 0 && resultKey !== JSON.stringify(selected), retry };
+  return { tags, selected, toggle, clear, apply, filteredGames, loading, error, supported, pendingFilter: selected.length > 0 && resultKey !== JSON.stringify(selected), retry };
 }

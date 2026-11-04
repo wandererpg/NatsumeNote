@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from '../../src/renderer/src/App';
 import { createBlankJournalPage, createJournalTextBlock } from '../../src/renderer/src/features/journal/journal-model';
 import type { AppSettings, Game, JournalPage, Track } from '../../src/shared/types';
+import { reinaTagKey, type ReinaTag } from '../../src/shared/reina';
 import '../../src/renderer/src/styles/globals.css';
 
 // Fictional, in-memory data only. This fixture never opens the desktop bridge.
@@ -17,6 +18,11 @@ const tracks: Track[] = games.flatMap(game => Array.from({ length: 6 }, (_, inde
   format: index === 1 ? 'flac' : 'ogg', fileSize: 3500000, fileHash: `${game.id}-${index}`,
   trackNumber: index + 1, isFavorite: index === 0, createdAt: '', updatedAt: '',
 })));
+const gameTags: ReinaTag[] = [
+  { name: '剧情', provider: 'vndb' },
+  { name: '校园', provider: 'bangumi' },
+];
+const tagsByGame = [[gameTags[0]], gameTags, [gameTags[1]]];
 const pages = new Map<string, JournalPage[]>();
 for (const game of games) pages.set(game.id, [{
   ...createBlankJournalPage(game.id, `${game.id}-page`, '初夏的记忆'),
@@ -29,6 +35,11 @@ let settings: AppSettings = {
 };
 Object.defineProperty(window, 'galMusic', { configurable: true, value: {
   getGames: async () => games,
+  getGameTags: async () => gameTags,
+  filterGamesByTags: async (selected: string[]) => {
+    await new Promise(resolve => setTimeout(resolve, 80));
+    return games.filter((_game, index) => selected.every(key => tagsByGame[index].some(tag => reinaTagKey(tag) === key)));
+  },
   getPlaylists: async () => [],
   getTracks: async (query: { gameId?: string; kind?: string; section?: string }) => {
     await new Promise(resolve => setTimeout(resolve, 80));

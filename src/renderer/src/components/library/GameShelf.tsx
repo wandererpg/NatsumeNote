@@ -1,5 +1,5 @@
 import { Disc3, MoreHorizontal, Plus, SearchX } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { toCoverUrl } from '../../../../shared/cover-url';
 import type { Game } from '../../../../shared/types';
@@ -10,13 +10,15 @@ export interface GameShelfProps {
   onSelectGame: (game: Game) => void;
   onEditGame: (game: Game) => void;
   onImport: () => void;
+  filterControl?: ReactNode;
+  listStatus?: ReactNode;
 }
 
 function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase() || 'GN';
 }
 
-export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImport }: GameShelfProps) {
+export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImport, filterControl, listStatus }: GameShelfProps) {
   const query = searchText.trim().toLocaleLowerCase();
   const visibleGames = query
     ? games.filter((game) => game.name.toLocaleLowerCase().includes(query))
@@ -28,12 +30,15 @@ export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImpor
         <div>
           <h1 id="game-shelf-title">游戏仓库</h1>
         </div>
-        <button className="button button--primary game-shelf__import" type="button" onClick={onImport}>
-          <Plus size={16} aria-hidden="true" />导入游戏
-        </button>
+        <div className="game-shelf__actions">
+          {filterControl}
+          <button className="button button--primary game-shelf__import" type="button" onClick={onImport}>
+            <Plus size={16} aria-hidden="true" />导入游戏
+          </button>
+        </div>
       </header>
 
-      {visibleGames.length === 0 ? (
+      {listStatus ?? (visibleGames.length === 0 ? (
         <div className="game-shelf__empty" data-testid="game-list">
           <SearchX size={28} aria-hidden="true" />
           <strong>没有找到对应作品</strong>
@@ -76,7 +81,7 @@ export function GameShelf({ games, searchText, onSelectGame, onEditGame, onImpor
             </article>
           ))}
         </div>
-      )}
+      ))}
     </section>
   );
 }

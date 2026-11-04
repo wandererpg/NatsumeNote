@@ -740,6 +740,10 @@ button:not(:disabled) {
 .game-shelf__header h1 { margin: 0; color: var(--paper-0); font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
 .game-shelf__header > div:first-child > p:last-child { margin: 9px 0 0; color: var(--muted-0); font-size: 12px; }
 .game-shelf__import { min-height: 40px; padding-inline: 17px; }
+.game-shelf__actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.game-shelf__filter { min-height: 40px; }
+.game-tag-filter-dialog { width: min(640px, 100%); }
+.game-tag-filter-dialog__empty { color: var(--muted-0); }
 .game-shelf__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: clamp(16px, 2vw, 24px) clamp(13px, 1.7vw, 21px); align-items: start; }
 .game-poster { --poster-index: 0; position: relative; min-width: 0; opacity: 0; animation: poster-arrive 460ms cubic-bezier(.2,.75,.25,1) forwards; animation-delay: calc(min(var(--poster-index), 10) * 36ms); }
 .game-poster__open { display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 8px; color: var(--paper-0); text-align: left; background: transparent; box-shadow: none; transition: transform 220ms cubic-bezier(.2,.8,.2,1), border-color 180ms ease, box-shadow 220ms ease; }
