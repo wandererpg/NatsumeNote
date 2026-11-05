@@ -2,15 +2,18 @@
 
 NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账。选择游戏目录后，它可以递归扫描普通音频和常见资源包，把音乐复制到独立音乐库，并自动抓取作品资料；每部作品还拥有独立的分页白板，可自由摆放便签、图片、视频、引用和曲目卡。
 
-当前版本：`v_1.2`（内部版本 `1.2.0`） · Windows x64 · Electron
+当前版本：`v_1.3`（内部版本 `1.3.0`） · Windows x64 · Electron
 
 源码仓库：[github.com/wandererpg/NatsumeNote](https://github.com/wandererpg/NatsumeNote)
 
-## 开发版界面同步（2026-11-04）
+## v_1.3 更新内容
 
-已同步 NatsumeMusic 0.2.3 的界面精简及主题调整：暖灰留白、浅灰工作区替换原来的前两个主题，保留海月玻璃的浅蓝和音乐手帐的浅粉；音乐筛选、文件夹切换和加载反馈继续可用。NatsumeNote 的作品资料、游玩记录和手账功能保留。
+- 新增“暖灰留白”和“浅灰工作区”，分别替换雨夜青岚、霓虹终端；海月玻璃沿用浅蓝，音乐手帐沿用浅粉。
+- 精简音乐库、设置、导入及编辑界面中的重复说明、装饰标签、渐变和多余边框，作品网格、资料页与手账外围采用更轻的排版。
+- “全部作品”页在导入按钮左侧新增“筛选游戏”。标签收进弹窗，选择后点击“确定筛选”应用；多选需同时满足，可清空恢复全部作品，也可与名称搜索组合使用。
+- 单作品的曲目列表减少重复标题和逐行作品名，跨作品列表继续显示所属作品。音乐分类、文件夹切换、加载提示与减少动态效果支持继续可用。
 
-这部分目前通过 `npm run dev` 查看，尚未打包到已发布的 `v_1.2` 安装版。前后截图及验证记录见 [音乐界面同步](docs/design/music-ui-sync/README.md)。
+详见 [v_1.3 更新说明](docs/releases/1.3.0.md)。本地安装 EXE、安装版 ZIP 和便携版 ZIP 输出至 `release-v_1.3/`。界面前后截图见 [音乐界面同步](docs/design/music-ui-sync/README.md)。
 
 ## v_1.2 更新内容
 
@@ -22,12 +25,12 @@ NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账�
 
 ## 下载与安装
 
-安装版和便携版压缩包分别用于安装和直接运行，可从 [v_1.2 发布页](https://github.com/wandererpg/NatsumeNote/releases/tag/v_1.2) 下载。校验值见 [SHA256SUMS.txt](docs/releases/1.2.0-SHA256SUMS.txt)。
+本地 `v_1.3` 文件位于 `release-v_1.3/`，安装版和便携版压缩包分别用于安装和直接运行。公开下载状态见 [GitHub Releases](https://github.com/wandererpg/NatsumeNote/releases)。
 
 | 文件 | 用途 |
 | --- | --- |
-| `NatsumeNote-1.2.0-windows-x64-installer.zip` | 安装版。解压后运行 `NatsumeNote-1.2.0-installer/NatsumeNote-1.2.0-x64.exe`，可以选择安装目录，并创建桌面/开始菜单快捷方式。 |
-| `NatsumeNote-1.2.0-windows-x64-portable.zip` | 便携版。解压后直接运行 `NatsumeNote-1.2.0-portable/NatsumeNote.exe`，不会执行安装流程。 |
+| `NatsumeNote-1.3.0-windows-x64-installer.zip` | 安装版。解压后运行 `NatsumeNote-1.3.0-installer/NatsumeNote-1.3.0-x64.exe`，可以选择安装目录，并创建桌面/开始菜单快捷方式。 |
+| `NatsumeNote-1.3.0-windows-x64-portable.zip` | 便携版。解压后直接运行 `NatsumeNote-1.3.0-portable/NatsumeNote.exe`。 |
 
 请完整解压便携版并保留旁边的 `resources`、DLL 和 `locales` 文件；不要只复制一个 EXE。更新前请先关闭旧版，原有作品、音乐和手账数据继续沿用。
 
@@ -39,14 +42,14 @@ NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账�
 - 导入时复制文件到用户选择的音乐库，按文件哈希去重；原游戏目录不会被修改。
 - 根据曲目时长将内容放入每个游戏的 `音乐` 或 `语音` 文件夹，语音阈值可以在设置中调整。
 - 支持搜索、收藏、播放列表、曲目编号、顺序/随机/单曲循环/列表循环、进度和音量控制。
-- 作品音乐标题栏和曲目行提供文件夹按钮，可在资源管理器中定位导入后的曲目，不会按文件关联打开媒体播放器。
+- 曲目行的文件夹按钮可在资源管理器中定位导入后的曲目。
 - 每部作品拥有独立的“作品手账”：支持分页、可扩展画布、便签、引用、图片、视频和曲目卡。
 - 手账卡片可以拖动、缩放、旋转、锁定、调整层级并撤销/重做；页面支持纸张、方格和点阵背景，可设置页面 BGM、进入记忆模式并导出 PNG/SVG。
 - 首次导入游戏后，通过 VNDB 与 Bangumi 的公开 API 查询游戏资料，并尝试下载本地封面。网络失败不会阻止音乐入库。
 - 导入完成页会显示 VNDB/Bangumi 的匹配状态：已匹配、无结果、候选不明确、查询失败或待查询；已有游戏可以手动刷新资料。
-- 支持七套可即时切换的主题：雨夜青岚、霓虹终端、琥珀胶片、海月玻璃、唱片番台、绯幕金声、音乐手帐。
+- 支持七套可即时切换的主题：暖灰留白、浅灰工作区、琥珀胶片、海月玻璃、唱片番台、绯幕金声、音乐手帐。
 - 背景图片全局共用，可以导入 PNG/JPG/JPEG/WEBP/GIF，并调整模糊、遮罩、缩放和焦点位置；设置中还可以修改全局主要文字颜色或恢复主题默认颜色。
-- 曲目表头采用无彩色液态玻璃样式，右侧音乐库使用统一的外层滚动区域。
+- 曲目列表使用清晰的文字表头，右侧音乐库使用统一的外层滚动区域。
 
 ## 快速开始
 
@@ -57,7 +60,8 @@ NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账�
 5. 等待导入结果。音乐复制完成后，软件会继续显示 VNDB、Bangumi 和本地封面处理结果。
 6. 双击曲目播放。打开“设置”可以切换主题、修改背景、文字颜色、音乐库路径、播放模式和语音判定阈值。
 7. 选中一部作品后切换到“作品手账”，可以新建页面、添加卡片和媒体、调整画布，再用“记忆模式”按页浏览。
-8. 在“作品音乐”标题栏点击右上角文件夹按钮，或点击曲目行右侧的文件夹按钮，可跳转到该曲目所在的音乐库文件夹。
+8. 点击曲目行右侧的文件夹按钮，可跳转到该曲目所在的音乐库文件夹。
+9. 在“全部作品”中点击导入按钮左侧的“筛选游戏”，选择标签并确认。再次打开可调整标签，清空并确认后恢复全部作品。
 
 ## 游戏资料与封面
 
@@ -92,11 +96,11 @@ NatsumeNote 是一款面向 Windows 的 Galgame 音乐播放器与作品手账�
 产物目录结构如下（便携版还包含其他运行文件）：
 
 ```text
-NatsumeNote-1.2.0-windows-x64-installer.zip
-└─ NatsumeNote-1.2.0-installer/NatsumeNote-1.2.0-x64.exe
+NatsumeNote-1.3.0-windows-x64-installer.zip
+└─ NatsumeNote-1.3.0-installer/NatsumeNote-1.3.0-x64.exe
 
-NatsumeNote-1.2.0-windows-x64-portable.zip
-└─ NatsumeNote-1.2.0-portable/
+NatsumeNote-1.3.0-windows-x64-portable.zip
+└─ NatsumeNote-1.3.0-portable/
    ├─ NatsumeNote.exe
    ├─ locales/
    ├─ *.dll 等运行文件
@@ -127,6 +131,6 @@ NatsumeNote 使用独立远程仓库 `git@github.com:wandererpg/NatsumeNote.git`
 
 1. 将源码、`README.md`、必要的许可证和第三方声明放在仓库根目录。
 2. 不要把 `node_modules`、`out`、旧的 `release-v*` 构建目录或用户音乐库提交到源码仓库。
-3. 创建 GitHub Release，建议使用标签 `v_1.2`。
-4. 在 Release Assets 中上传 `NatsumeNote-1.2.0-windows-x64-installer.zip`、`NatsumeNote-1.2.0-windows-x64-portable.zip` 和 `SHA256SUMS.txt`。
+3. 创建 GitHub Release，建议使用标签 `v_1.3`。
+4. 在 Release Assets 中上传 `NatsumeNote-1.3.0-windows-x64-installer.zip`、`NatsumeNote-1.3.0-windows-x64-portable.zip` 和 `SHA256SUMS.txt`。
 5. 发布前确认 GARbro 和其他随包第三方组件的许可证、版权声明及再分发条件；如需要，请把对应的 `LICENSE`/`NOTICE` 文件一并放入仓库和发布说明。

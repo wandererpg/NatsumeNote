@@ -1,0 +1,5 @@
+ad45c9f339c95ea5cd3ba07fdd4f5aa55e35d26a5dd9ada8779471185f2cfa0b  NatsumeNote-1.3.0-x64.exe
+0ee8ad3fde905e8edffd1afdc7f2283d429bde4294469355fba1a785594975ee  NatsumeNote-1.3.0-x64.exe.blockmap
+a52e2b610fdf2f1bbc9a0e3982f458c034c0cd053b6b0baa7cff5531336faf44  latest.yml
+e8f0232bf51a66c7407dbcabe6c3a8e54c231a01845b7f45294d83dd8d931768  NatsumeNote-1.3.0-windows-x64-portable.zip
+d70fd8a528bcc99ce86383516dc84f42b8f6feb8ecd21acf72f02436c52a744a  NatsumeNote-1.3.0-windows-x64-installer.zip

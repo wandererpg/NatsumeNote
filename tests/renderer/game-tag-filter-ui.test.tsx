@@ -114,6 +114,7 @@ it('discards changes on Escape, traps focus, and restores the trigger', async ()
   const trigger = screen.getByRole('button', { name: '筛选游戏' });
   trigger.focus();
   const dialog = await openFilter();
+  expect(dialog.parentElement?.parentElement).toBe(screen.getByTestId('app-shell'));
   const close = within(dialog).getByRole('button', { name: '关闭筛选' });
   const confirm = within(dialog).getByRole('button', { name: '确定筛选' });
   expect(close).toHaveFocus();

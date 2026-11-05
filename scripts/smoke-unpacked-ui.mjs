@@ -5,7 +5,7 @@ import electron from 'electron';
 
 const root = process.cwd();
 const expectedVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
-const archive = path.resolve(process.argv[2] ?? 'release-v_1.2-update/win-unpacked/resources/app.asar');
+const archive = path.resolve(process.argv[2] ?? `release-v_${expectedVersion.split('.').slice(0, 2).join('.')}/win-unpacked/resources/app.asar`);
 if (!fs.statSync(archive).isFile()) throw new Error('Expected an existing app.asar.');
 const folder = fs.mkdtempSync(path.join(root, '.unpacked-ui-smoke-'));
 const artifacts = path.join(root, 'artifacts', 'unpacked-ui');
@@ -70,8 +70,10 @@ async function harness() {
     const staff = Array.from({ length: 40 }, (_, index) => ({ externalId: String(index + 1), name: '测试主创 ' + (index + 1), originalName: null, role: '制作', imageUrl: null, sourceUrl: 'https://vndb.org/s1' }));
     const candidate = { externalId: '42', title: '天津罪', titleCn: '天津罪', aliases: [], developer: 'Purple software', summary: summary + '\n[From [url=https://sekaiproject.com/]Sekai Project[/url]]', score: 8.4, rank: 120, releaseDate: '2016-07-29', languages: ['ja', 'zh-Hans'], platforms: ['PC'], tags: ['剧情', '奇幻', '恋爱'], imageUrl: null, sourceUrl: 'https://vndb.org/v42', characters: [], staff };
     for (const id of [gameId, emptyId]) {
-      db.prepare('INSERT INTO game_sources(game_id,source,external_id,query_name,status,data_json,fetched_at) VALUES (?,?,?,?,?,?,?)').run(id, 'vndb', '42', '天津罪', 'matched', JSON.stringify({ matched: candidate, candidates: [candidate], summaryZhCn: summary, creditsLoaded: true, creditsError: null }), new Date().toISOString());
+      const matched = { ...candidate, tags: id === gameId ? candidate.tags : ['校园'] };
+      db.prepare('INSERT INTO game_sources(game_id,source,external_id,query_name,status,data_json,fetched_at) VALUES (?,?,?,?,?,?,?)').run(id, 'vndb', '42', '天津罪', 'matched', JSON.stringify({ matched, candidates: [matched], summaryZhCn: summary, creditsLoaded: true, creditsError: null }), new Date().toISOString());
       db.prepare('INSERT INTO game_sources(game_id,source,query_name,status,data_json,fetched_at) VALUES (?,?,?,?,?,?)').run(id, 'bangumi', '天津罪', 'no_match', JSON.stringify({ matched: null, candidates: [], creditsLoaded: true }), new Date().toISOString());
+      for (const tag of matched.tags) db.prepare('INSERT OR IGNORE INTO game_tag_index(local_game_id,origin_key,provider,name) VALUES (?,?,?,?)').run(id, 'metadata:vndb', 'vndb', tag);
     }
     db.prepare('INSERT INTO external_play_sources(id,label,authorized_path,file_identity,connected_at) VALUES (?,?,?,?,?)').run(sourceId, '隔离验收测试来源', sourcePath, `${initialIdentity.dev}:${initialIdentity.ino}:${initialIdentity.birthtimeMs}`, new Date().toISOString());
     db.close();
@@ -120,6 +122,40 @@ async function harness() {
   if (!bridge.frozen || bridge.createPage !== 'function' || bridge.savePage !== 'function') throw new Error('Expected the actual context-isolated preload bridge: ' + JSON.stringify(bridge));
   await waitFor(() => document.querySelectorAll('[data-testid^="game-item-"]').length === 2, 'Synthetic library did not load');
   await screenshot('library');
+  await evaluate(() => document.querySelector('.game-shelf__filter').click());
+  await waitFor(() => Boolean(document.querySelector('.game-tag-filter-dialog .reina-tag')), 'Archived filter tags did not load');
+  const filterLayout = await evaluate(() => {
+    const trigger = document.querySelector('.game-shelf__filter').getBoundingClientRect();
+    const importer = document.querySelector('.game-shelf__import').getBoundingClientRect();
+    const player = document.querySelector('.player-bar').getBoundingClientRect();
+    const hit = document.elementFromPoint(100, player.top + 20);
+    return { beforeImport: trigger.right < importer.left, coveredPlayer: Boolean(hit?.closest('.modal-backdrop')) };
+  });
+  if (!filterLayout.beforeImport || !filterLayout.coveredPlayer) throw new Error('Filter header or modal stacking failed: ' + JSON.stringify(filterLayout));
+  await evaluate(() => document.querySelector('.reina-tag[aria-label="剧情 · VNDB"]').click());
+  if (await evaluate(() => document.querySelectorAll('.game-poster').length) !== 2) throw new Error('Draft changed archived library before confirmation');
+  await screenshot('tag-filter');
+  await evaluate(() => [...document.querySelectorAll('.game-tag-filter-dialog button')].find(button => button.textContent.trim() === '取消').click());
+  await evaluate(() => document.querySelector('.game-shelf__filter').click());
+  if (await evaluate(() => document.querySelector('.reina-tag[aria-label="剧情 · VNDB"]').getAttribute('aria-pressed')) !== 'false') throw new Error('Cancelled filter draft was retained');
+  await evaluate(() => document.querySelector('.reina-tag[aria-label="剧情 · VNDB"]').click());
+  await evaluate(() => document.querySelector('.game-tag-filter-dialog .button--primary').click());
+  await waitFor(id => document.querySelectorAll('.game-poster').length === 1 && document.querySelector('[data-testid="game-item-' + id + '"]'), 'Archived filter did not apply through real IPC', gameId);
+  await screenshot('tag-filter-result');
+  await evaluate(() => document.querySelector('.game-shelf__filter').click());
+  await evaluate(() => document.querySelector('.reina-tags__summary button').click());
+  await evaluate(() => document.querySelector('.game-tag-filter-dialog .button--primary').click());
+  await waitFor(() => document.querySelectorAll('.game-poster').length === 2, 'Clearing archived filter did not restore games');
+  for (const themeId of ['rain-afterglow', 'neon-terminal', 'aquarium-glass', 'scrapbook-diary']) {
+    await click('设置');
+    await waitFor(() => Boolean(document.querySelector('[data-testid="settings-panel"]')), 'Settings did not open');
+    await evaluate(id => document.querySelector('input[value="' + id + '"]').click(), themeId);
+    await evaluate(() => [...document.querySelectorAll('.settings-panel__footer button')].find(button => button.textContent.includes('保存设置')).click());
+    await waitFor(id => !document.querySelector('[data-testid="settings-panel"]') && document.querySelector('.app-shell')?.dataset.theme === id, 'Archived theme did not save', themeId);
+    const savedTheme = await evaluate(async () => (await window.galMusic.getSettings()).themeId);
+    if (savedTheme !== themeId) throw new Error('Saved theme did not persist through real IPC');
+    await screenshot('theme-' + themeId);
+  }
   await openGame(gameId);
   await waitFor(() => document.querySelectorAll('.staff-list li').length === 40, 'Cached metadata did not load through real IPC');
   const overview = await evaluate(() => ({ summary: document.querySelector('.summary-reader__scroll').scrollHeight > document.querySelector('.summary-reader__scroll').clientHeight, staff: document.querySelector('.staff-list').scrollHeight > document.querySelector('.staff-list').clientHeight, rightTags: document.querySelector('.game-overview__facts').contains(document.querySelector('.game-overview__tags')), sourceMarkup: document.body.textContent.includes('[From') || document.body.textContent.includes('[url=') }));
@@ -198,7 +234,7 @@ async function harness() {
   if (errors.length) throw new Error('Renderer errors: ' + errors.join('\n'));
   if (externalRequests.length) throw new Error('Unexpected external requests: ' + externalRequests.join(', '));
   if (mainWindow.isVisible()) throw new Error('Acceptance must keep the real app window hidden');
-  console.log('UNPACKED_UI_SMOKE_OK: app.asar ' + displayVersion + ' (' + expectedVersion + '), archived main/preload/renderer, actual frozen IPC, scrolling archive, real Reina utility reader/103-session daily chart, empty chart, actual journal SQLite save, 960px layout, no network or visible window. Screenshots: ' + artifacts);
+  console.log('UNPACKED_UI_SMOKE_OK: app.asar ' + displayVersion + ' (' + expectedVersion + '), archived main/preload/renderer, actual frozen IPC, confirmed tag filtering and modal stacking, four light themes saved, scrolling archive, real Reina utility reader/103-session daily chart, empty chart, actual journal SQLite save, 960px layout, no network or visible window. Screenshots: ' + artifacts);
   mainWindow.destroy();
   app.quit();
 }

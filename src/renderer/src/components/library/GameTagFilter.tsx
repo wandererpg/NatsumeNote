@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ListFilter, X } from 'lucide-react';
 
 import type { ReinaTag } from '../../../../shared/reina';
@@ -16,6 +17,8 @@ interface GameTagFilterProps {
 
 export function GameTagFilter(props: GameTagFilterProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogContainer = triggerRef.current?.closest('.app-shell') ?? document.body;
 
   return (
     <>
@@ -24,12 +27,13 @@ export function GameTagFilter(props: GameTagFilterProps) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
+        ref={triggerRef}
         onClick={() => setOpen(true)}
       >
         <ListFilter size={16} aria-hidden="true" />
         筛选游戏{props.selected.length > 0 && `（${props.selected.length}）`}
       </button>
-      {open && <GameTagFilterDialog {...props} onClose={() => setOpen(false)} />}
+      {open && createPortal(<GameTagFilterDialog {...props} onClose={() => setOpen(false)} />, dialogContainer)}
     </>
   );
 }
