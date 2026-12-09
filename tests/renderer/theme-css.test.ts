@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 import { THEME_IDS } from '../../src/shared/types';
@@ -20,7 +21,7 @@ describe('theme CSS contract', () => {
     expect(css).toContain('.app-shell__background-shade');
   });
 
-  it('gives every theme a flat preview without decorative layers', () => {
+  it('gives every theme a flat preview without decorative layers and unique slider flow tokens', () => {
     for (const id of THEME_IDS) {
       expect(css).toContain(`[data-card-theme="${id}"]`);
     }
@@ -28,9 +29,37 @@ describe('theme CSS contract', () => {
     expect(css).toContain('.theme-card__check');
     expect(css).not.toContain('.theme-card__swatches');
     expect(css).not.toContain('.theme-card__copy small');
-    expect(css).not.toMatch(/(?:repeating-)?(?:linear|radial|conic)-gradient\(/);
     expect(css).not.toContain('.theme-card::before');
     expect(css).not.toContain('.theme-card::after');
+
+    // Gradients are allowed strictly for each theme's interactive slider flow token, never on cards or surfaces.
+    const ast = postcss.parse(css);
+    const themeFlows = new Set<string>();
+    const themeWaveStops = new Map<string, Set<string>>();
+    ast.walkDecls((decl) => {
+      if (/(?:repeating-)?(?:linear|radial|conic)-gradient\(/.test(decl.value)) {
+        expect(decl.prop).toBe('--slider-flow');
+        const parent = decl.parent;
+        if (parent && parent.type === 'rule') {
+          const match = /^\[data-theme="([^"]+)"\]$/.exec(parent.selector);
+          if (match) themeFlows.add(decl.value);
+        }
+      } else if (/^--slider-flow-[abc]$/.test(decl.prop)) {
+        const parent = decl.parent;
+        if (parent && parent.type === 'rule') {
+          const match = /^\[data-theme="([^"]+)"\]$/.exec(parent.selector);
+          if (match) {
+            const set = themeWaveStops.get(match[1]) ?? new Set<string>();
+            set.add(decl.prop);
+            themeWaveStops.set(match[1], set);
+          }
+        }
+      }
+    });
+    expect(themeFlows.size).toBe(THEME_IDS.length);
+    for (const id of THEME_IDS) {
+      expect(themeWaveStops.get(id)).toEqual(new Set(['--slider-flow-a', '--slider-flow-b', '--slider-flow-c']));
+    }
   });
 
   it('keeps the settings footer visible by constraining the scrollable body', () => {

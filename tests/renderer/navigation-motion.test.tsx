@@ -56,7 +56,7 @@ describe('interruptible navigation', () => {
     expect(oldView.inert).toBe(true);
     act(() => vi.advanceTimersByTime(35));
     fireEvent.click(screen.getByRole('button', { name: 'recent' }));
-    act(() => vi.advanceTimersByTime(70));
+    act(() => vi.advanceTimersByTime(90));
     expect(committed.mock.calls).toEqual([['recent']]);
     expect(screen.getByTestId('view')).toHaveTextContent('recent');
     expect(oldView.inert).toBe(false);
@@ -76,12 +76,12 @@ describe('interruptible navigation', () => {
     render(<Folders />);
     fireEvent.click(screen.getByRole('button', { name: 'Next folder' }));
     expect(vi.mocked(animate).mock.calls[0][1]).toMatchObject({
-      transform: ['translate(0px, 0px)', 'translateX(-4px)'],
+      transform: ['translate(0px, 0px)', 'translateX(-6px)'],
     });
-    act(() => vi.advanceTimersByTime(70));
+    act(() => vi.advanceTimersByTime(90));
     expect(screen.getByText('library:two:')).toBeInTheDocument();
     expect(vi.mocked(animate).mock.calls[1][1]).toMatchObject({
-      transform: ['translateX(8px)', 'translate(0px, 0px)'],
+      transform: ['translateX(12px)', 'translate(0px, 0px)'],
     });
   });
 
@@ -97,9 +97,9 @@ describe('interruptible navigation', () => {
   it('allows a new destination during entrance without waiting for completion', () => {
     render(<Navigation />);
     fireEvent.click(screen.getByRole('button', { name: 'favorites' }));
-    act(() => vi.advanceTimersByTime(70));
+    act(() => vi.advanceTimersByTime(90));
     fireEvent.click(screen.getByRole('button', { name: 'recent' }));
-    act(() => vi.advanceTimersByTime(70));
+    act(() => vi.advanceTimersByTime(90));
     expect(screen.getByTestId('view')).toHaveTextContent('recent');
     expect(animations[1].revert).toHaveBeenCalled();
   });

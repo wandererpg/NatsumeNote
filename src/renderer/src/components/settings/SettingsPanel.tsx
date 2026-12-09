@@ -7,6 +7,7 @@ import type { AppSettings, BackgroundSettings, PlayMode, ThemeId } from '../../.
 import { getTheme, THEMES } from '../../theme/themes';
 import { AppUpdatePanel } from './AppUpdatePanel';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { FlowSlider } from '../ui/FlowSlider';
 
 export interface AppearanceDraft {
   themeId: ThemeId;
@@ -144,7 +145,7 @@ export function SettingsPanel({ settings, onClose, onSelectFolder, onSelectBackg
           <section className="settings-group" aria-labelledby="settings-playback-title">
           <div className="settings-group__heading"><Volume2 size={18} aria-hidden="true" /><h3 id="settings-playback-title">播放偏好</h3></div>
           <div className="settings-playback-grid">
-          <label className="settings-field"><span>默认音量 <strong>{Math.round(volume * 100)}%</strong></span><input className="settings-range" type="range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="默认音量" /></label>
+          <label className="settings-field"><span>默认音量 <strong>{Math.round(volume * 100)}%</strong></span><FlowSlider containerClassName="flow-slider--full" className="settings-range" min={0} max={1} step={0.01} value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="默认音量" /></label>
           <label className="settings-field"><span>播放模式</span><select value={playMode} onChange={(event) => setPlayMode(event.target.value as PlayMode)} aria-label="播放模式">{modeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
           </div>
           </section>
@@ -173,11 +174,11 @@ export function SettingsPanel({ settings, onClose, onSelectFolder, onSelectBackg
             <div className="background-settings">
               <div className="background-settings__heading"><div><strong>全局自定义背景</strong>{background.imagePath && <small title={background.imagePath}>{background.imagePath}</small>}</div><div><button className="button button--ghost" type="button" onClick={() => void chooseBackground()} disabled={!onSelectBackground || isPicking || isSaving}>{isPicking ? <LoaderCircle className="spin" size={14} aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}导入背景图片</button>{background.imagePath && <button className="icon-button" type="button" aria-label="移除背景图片" onClick={() => previewAppearance(themeId, { ...background, imagePath: null })}><Trash2 size={15} aria-hidden="true" /></button>}</div></div>
               <div className="background-sliders">
-                <label><span>背景模糊度 <strong>{background.blur}px</strong></span><input type="range" min={0} max={40} step={1} value={background.blur} onChange={(event) => changeBackground('blur', Number(event.target.value))} aria-label="背景模糊度" /></label>
-                <label><span>遮罩强度 <strong>{Math.round(background.dim * 100)}%</strong></span><input type="range" min={0} max={0.85} step={0.01} value={background.dim} onChange={(event) => changeBackground('dim', Number(event.target.value))} aria-label="背景遮罩强度" /></label>
-                <label><span>图片缩放 <strong>{background.scale}%</strong></span><input type="range" min={100} max={180} step={1} value={background.scale} onChange={(event) => changeBackground('scale', Number(event.target.value))} aria-label="背景图片缩放" /></label>
-                <label><span>水平焦点 <strong>{background.positionX}%</strong></span><input type="range" min={0} max={100} step={1} value={background.positionX} onChange={(event) => changeBackground('positionX', Number(event.target.value))} aria-label="背景水平焦点" /></label>
-                <label><span>垂直焦点 <strong>{background.positionY}%</strong></span><input type="range" min={0} max={100} step={1} value={background.positionY} onChange={(event) => changeBackground('positionY', Number(event.target.value))} aria-label="背景垂直焦点" /></label>
+                <label><span>背景模糊度 <strong>{background.blur}px</strong></span><FlowSlider containerClassName="flow-slider--full" min={0} max={40} step={1} value={background.blur} onChange={(event) => changeBackground('blur', Number(event.target.value))} aria-label="背景模糊度" /></label>
+                <label><span>遮罩强度 <strong>{Math.round(background.dim * 100)}%</strong></span><FlowSlider containerClassName="flow-slider--full" min={0} max={0.85} step={0.01} value={background.dim} onChange={(event) => changeBackground('dim', Number(event.target.value))} aria-label="背景遮罩强度" /></label>
+                <label><span>图片缩放 <strong>{background.scale}%</strong></span><FlowSlider containerClassName="flow-slider--full" min={100} max={180} step={1} value={background.scale} onChange={(event) => changeBackground('scale', Number(event.target.value))} aria-label="背景图片缩放" /></label>
+                <label><span>水平焦点 <strong>{background.positionX}%</strong></span><FlowSlider containerClassName="flow-slider--full" min={0} max={100} step={1} value={background.positionX} onChange={(event) => changeBackground('positionX', Number(event.target.value))} aria-label="背景水平焦点" /></label>
+                <label><span>垂直焦点 <strong>{background.positionY}%</strong></span><FlowSlider containerClassName="flow-slider--full" min={0} max={100} step={1} value={background.positionY} onChange={(event) => changeBackground('positionY', Number(event.target.value))} aria-label="背景垂直焦点" /></label>
               </div>
             </div>
           </section>

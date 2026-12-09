@@ -1,8 +1,12 @@
 import { animate, type JSAnimation } from 'animejs';
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
-const EXIT_MS = 70;
-const ENTER_MS = 190;
+// Short exit so navigation never feels blocked; a longer quintic entrance lets content settle.
+const EXIT_MS = 90;
+const EXIT_OFFSET = 6;
+const ENTER_OFFSET = 12;
+const RESTING_OPACITY = 0.4;
+const ENTER_MS = 320;
 
 /** One live view: cancel obsolete destinations instead of queueing transitions. */
 export function useNavigationMotion(container: RefObject<HTMLElement>, viewKey: string) {
@@ -26,7 +30,7 @@ export function useNavigationMotion(container: RefObject<HTMLElement>, viewKey: 
   const motionAllowed = useCallback(() => {
     const shell = container.current?.closest<HTMLElement>('.app-shell');
     return shell?.dataset.inputModality !== 'keyboard'
-      && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   }, [container]);
 
   const finishImmediately = useCallback(() => {
@@ -54,7 +58,7 @@ export function useNavigationMotion(container: RefObject<HTMLElement>, viewKey: 
     exitingView.current = view;
     view.inert = true;
     animation.current = animate(view, {
-      opacity: [1, 0.55], transform: ['translate(0px, 0px)', `translate${axis.current}(-4px)`], duration: EXIT_MS, ease: 'outQuad',
+      opacity: [1, RESTING_OPACITY], transform: ['translate(0px, 0px)', `translate${axis.current}(-${EXIT_OFFSET}px)`], duration: EXIT_MS, ease: 'inQuad',
     });
     // Navigation is bounded by a timer, independent of animation frames. A
     // background window or a slow frame must never hold navigation open.
@@ -75,7 +79,7 @@ export function useNavigationMotion(container: RefObject<HTMLElement>, viewKey: 
     const view = container.current?.querySelector<HTMLElement>('.library-view');
     if (view && enterNext.current && motionAllowed()) {
       animation.current = animate(view, {
-        opacity: [0.55, 1], transform: [`translate${axis.current}(8px)`, 'translate(0px, 0px)'], duration: ENTER_MS, ease: 'outCubic',
+        opacity: [RESTING_OPACITY, 1], transform: [`translate${axis.current}(${ENTER_OFFSET}px)`, 'translate(0px, 0px)'], duration: ENTER_MS, ease: 'outQuint',
         onComplete: () => {
           animation.current?.revert();
           animation.current = null;

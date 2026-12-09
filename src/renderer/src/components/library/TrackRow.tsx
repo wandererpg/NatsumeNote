@@ -98,6 +98,7 @@ export function TrackRow({
       )}
       <td className="track-row__index">
         <span className="track-row__number">{String(index).padStart(2, '0')}</span>
+        {isPlaying && <span className="track-row__eq" aria-hidden="true"><i /><i /><i /></span>}
         <button
           className="track-row__play icon-button icon-button--small"
           type="button"

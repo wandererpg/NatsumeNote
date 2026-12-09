@@ -97,6 +97,12 @@ export class PlayerEngine {
     return this.isPlaying;
   }
 
+  /** Expose the active HTML5 audio element for non-destructive melody visualization. */
+  getAudioElement(): HTMLAudioElement | null {
+    const node = (this.howl as (Howl & { _sounds?: Array<{ _node?: unknown }> }) | null)?._sounds?.[0]?._node;
+    return typeof HTMLAudioElement !== 'undefined' && node instanceof HTMLAudioElement ? node : null;
+  }
+
   /** Replace the queue and load its selected item without auto-playing. */
   setQueue(tracks: Track[], index = 0, autoPlay = false): void {
     // A disposed engine can be reused when a renderer is mounted again.

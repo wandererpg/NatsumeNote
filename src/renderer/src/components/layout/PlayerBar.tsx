@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Pause,
   Music2,
@@ -13,7 +13,17 @@ import {
 
 import type { PlayMode, Track } from '../../../../shared/types';
 import { toCoverUrl } from '../../../../shared/cover-url';
+import {
+  buildMelodyWavePaths,
+  MELODY_BAR_COUNT,
+  MELODY_WAVE_HEIGHT,
+  MELODY_WAVE_WIDTH,
+  MelodyAnalyser,
+  synthesizeMelodyBands,
+} from '../../player/melodyAnalyser';
+import { playerEngine } from '../../stores/playerStore';
 import { formatDuration } from '../library/TrackRow';
+import { FlowSlider } from '../ui/FlowSlider';
 
 export interface PlayerBarState {
   currentTrack: Track | null;
@@ -93,6 +103,78 @@ export function PlayerBar({
     ? Math.min(100, Math.max(0, progress <= 1 ? progress * 100 : progress))
     : 0;
   const [isSeeking, setIsSeeking] = useState(false);
+  const waveUid = useId().replace(/:/g, '');
+  const waveGradId = `melody-grad-${waveUid}`;
+  const wavePlayedClipId = `melody-played-${waveUid}`;
+  const waveUnplayedClipId = `melody-unplayed-${waveUid}`;
+  const initialWave = useMemo(
+    () => buildMelodyWavePaths(
+      synthesizeMelodyBands(currentTrack?.id ?? 'idle', currentTime, progressPercent, 0, MELODY_BAR_COUNT),
+      progressPercent,
+      0,
+      currentTime,
+    ),
+    [currentTrack?.id, progressPercent],
+  );
+  const unplayedPathRef = useRef<SVGPathElement | null>(null);
+  const playedPathRef = useRef<SVGPathElement | null>(null);
+  const echoPathRef = useRef<SVGPathElement | null>(null);
+  const ribbonPathRef = useRef<SVGPathElement | null>(null);
+  const playedClipRectRef = useRef<SVGRectElement | null>(null);
+  const unplayedClipRectRef = useRef<SVGRectElement | null>(null);
+  const waveGradRef = useRef<SVGLinearGradientElement | null>(null);
+  const waveHeadRef = useRef<HTMLSpanElement | null>(null);
+  const analyserRef = useRef<MelodyAnalyser | null>(null);
+  const telemetryRef = useRef({ trackId: currentTrack?.id ?? '', currentTime, progressPercent });
+  telemetryRef.current = { trackId: currentTrack?.id ?? '', currentTime, progressPercent };
+
+  useEffect(() => {
+    const applyWave = (bands: readonly number[], clockMs: number, timeSec: number, pct: number) => {
+      const wave = buildMelodyWavePaths(bands, pct, clockMs, timeSec);
+      unplayedPathRef.current?.setAttribute('d', wave.primaryD);
+      playedPathRef.current?.setAttribute('d', wave.primaryD);
+      echoPathRef.current?.setAttribute('d', wave.echoD);
+      ribbonPathRef.current?.setAttribute('d', wave.ribbonD);
+      playedClipRectRef.current?.setAttribute('width', String(wave.headX));
+      unplayedClipRectRef.current?.setAttribute('x', String(wave.headX));
+      unplayedClipRectRef.current?.setAttribute('width', String(Math.max(0, MELODY_WAVE_WIDTH - wave.headX)));
+      if (waveHeadRef.current) {
+        waveHeadRef.current.style.left = `${((wave.headX / MELODY_WAVE_WIDTH) * 100).toFixed(2)}%`;
+        waveHeadRef.current.style.top = `${((wave.headY / MELODY_WAVE_HEIGHT) * 100).toFixed(2)}%`;
+      }
+      const shift = -((clockMs * 0.085) % MELODY_WAVE_WIDTH);
+      waveGradRef.current?.setAttribute('gradientTransform', `translate(${shift.toFixed(2)} 0)`);
+    };
+
+    const reducedMotion = typeof window !== 'undefined'
+      && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    if (!isPlaying || !currentTrack || reducedMotion) {
+      analyserRef.current?.detach();
+      return;
+    }
+
+    if (!analyserRef.current) analyserRef.current = new MelodyAnalyser(MELODY_BAR_COUNT);
+    let rafId = 0;
+
+    const frame = (clockMs: number) => {
+      const { trackId, currentTime: nowTime, progressPercent: nowProgress } = telemetryRef.current;
+      const bands = analyserRef.current!.sample(
+        playerEngine.getAudioElement(),
+        trackId,
+        nowTime,
+        nowProgress,
+        clockMs,
+      );
+      applyWave(bands, clockMs, nowTime, nowProgress);
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      analyserRef.current?.detach();
+    };
+  }, [isPlaying, currentTrack?.id]);
 
   const toggle = onTogglePlay ?? onPlay;
   const nextMode = () => {
@@ -114,12 +196,20 @@ export function PlayerBar({
   return (
     <footer className="player-bar" data-testid="player-bar">
       <div className="player-bar__track">
-        <div className="player-bar__art" aria-hidden="true">
-          {currentTrack && coverPath ? <img src={toCoverUrl(coverPath)} alt="" /> : currentTrack ? (
-            <span className="player-bar__art-initials">{initials(currentTrack.displayName)}</span>
+        <div
+          className={`player-bar__art${currentTrack ? ' has-track' : ''}${isPlaying && currentTrack ? ' is-spinning' : ''}`}
+          aria-hidden="true"
+        >
+          {currentTrack ? (
+            <div className={`player-bar__art-disc${isPlaying ? ' is-spinning' : ''}`} key={currentTrack.id}>
+              {coverPath ? <img key={coverPath} src={toCoverUrl(coverPath)} alt="" /> : (
+                <span className="player-bar__art-initials">{initials(currentTrack.displayName)}</span>
+              )}
+              {coverPath && <span className="player-bar__art-hole" />}
+            </div>
           ) : <Music2 className="player-bar__art-empty" size={24} strokeWidth={1.5} aria-hidden="true" />}
         </div>
-        <div className="player-bar__track-copy">
+        <div className="player-bar__track-copy" key={currentTrack?.id ?? 'idle'}>
           <span className="player-bar__title" title={currentTrack?.displayName ?? undefined}>{currentTrack?.displayName ?? '尚未播放曲目'}</span>
           {currentTrack?.gameName && <span className="player-bar__work" title={currentTrack.gameName}>{currentTrack.gameName}</span>}
         </div>
@@ -139,7 +229,87 @@ export function PlayerBar({
         </div>
         <div className="player-bar__progress">
           <span className="player-bar__time">{formatDuration(currentTime)}</span>
-          <div className={`player-bar__progress-track${isSeeking ? ' is-seeking' : ''}`}>
+          <div className={`player-bar__progress-track${isSeeking ? ' is-seeking' : ''}${isPlaying ? ' is-playing' : ''}`}>
+            <div className="player-bar__melody" data-testid="player-melody" aria-hidden="true">
+              <svg
+                className="player-bar__melody-svg"
+                viewBox={`0 0 ${MELODY_WAVE_WIDTH} ${MELODY_WAVE_HEIGHT}`}
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient
+                    id={waveGradId}
+                    ref={waveGradRef}
+                    gradientUnits="userSpaceOnUse"
+                    x1="0"
+                    y1="0"
+                    x2={String(MELODY_WAVE_WIDTH * 2)}
+                    y2="0"
+                  >
+                    <stop offset="0%" stopColor="var(--slider-flow-a)" />
+                    <stop offset="12.5%" stopColor="var(--slider-flow-b)" />
+                    <stop offset="25%" stopColor="var(--slider-flow-c)" />
+                    <stop offset="37.5%" stopColor="var(--slider-flow-b)" />
+                    <stop offset="50%" stopColor="var(--slider-flow-a)" />
+                    <stop offset="62.5%" stopColor="var(--slider-flow-b)" />
+                    <stop offset="75%" stopColor="var(--slider-flow-c)" />
+                    <stop offset="87.5%" stopColor="var(--slider-flow-b)" />
+                    <stop offset="100%" stopColor="var(--slider-flow-a)" />
+                  </linearGradient>
+                  <clipPath id={wavePlayedClipId}>
+                    <rect ref={playedClipRectRef} x="0" y="0" width={initialWave.headX} height={MELODY_WAVE_HEIGHT} />
+                  </clipPath>
+                  <clipPath id={waveUnplayedClipId}>
+                    <rect
+                      ref={unplayedClipRectRef}
+                      x={initialWave.headX}
+                      y="0"
+                      width={Math.max(0, MELODY_WAVE_WIDTH - initialWave.headX)}
+                      height={MELODY_WAVE_HEIGHT}
+                    />
+                  </clipPath>
+                </defs>
+                <path
+                  ref={unplayedPathRef}
+                  className="player-bar__melody-wave--unplayed"
+                  d={initialWave.primaryD}
+                  vectorEffect="non-scaling-stroke"
+                  clipPath={`url(#${waveUnplayedClipId})`}
+                />
+                <g clipPath={`url(#${wavePlayedClipId})`}>
+                  <path
+                    ref={ribbonPathRef}
+                    className="player-bar__melody-ribbon"
+                    d={initialWave.ribbonD}
+                    fill={`url(#${waveGradId})`}
+                  />
+                  <path
+                    ref={echoPathRef}
+                    className="player-bar__melody-wave--echo"
+                    d={initialWave.echoD}
+                    stroke={`url(#${waveGradId})`}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    ref={playedPathRef}
+                    className="player-bar__melody-wave--played"
+                    d={initialWave.primaryD}
+                    stroke={`url(#${waveGradId})`}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              </svg>
+              {currentTrack && (
+                <span
+                  ref={waveHeadRef}
+                  className="player-bar__melody-head"
+                  style={{
+                    left: `${((initialWave.headX / MELODY_WAVE_WIDTH) * 100).toFixed(2)}%`,
+                    top: `${((initialWave.headY / MELODY_WAVE_HEIGHT) * 100).toFixed(2)}%`,
+                  }}
+                />
+              )}
+            </div>
             <div
               className={`player-bar__progress-fill${isPlaying ? ' is-playing' : ''}`}
               data-testid="player-progress-fill"
@@ -174,9 +344,9 @@ export function PlayerBar({
         <label className="volume-control">
           <Volume2 size={16} strokeWidth={1.8} aria-hidden="true" />
           <span className="sr-only">音量</span>
-          <input
+          <FlowSlider
+            containerClassName="flow-slider--compact"
             className="volume-range"
-            type="range"
             min={0}
             max={1}
             step={0.01}

@@ -8,6 +8,8 @@ export interface TitleBarProps {
   onSearchChange?: (value: string) => void;
   showBack?: boolean;
   onBack?: () => void;
+  onMenuClick?: () => void;
+  sidebarCollapsed?: boolean;
   onImport?: () => void;
   onSettingsClick?: () => void;
   onMinimize?: () => void;
@@ -38,6 +40,8 @@ export function TitleBar({
   onSearchChange,
   showBack = false,
   onBack,
+  onMenuClick,
+  sidebarCollapsed = false,
   onImport,
   onSettingsClick,
   onMinimize,
@@ -65,6 +69,18 @@ export function TitleBar({
   return (
     <header className="title-bar" data-testid="title-bar">
       <div className="title-bar__leading">
+        {onMenuClick && (
+          <button
+            className="icon-button title-bar__menu"
+            type="button"
+            aria-label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+            onClick={onMenuClick}
+          >
+            <Menu size={17} strokeWidth={1.8} aria-hidden="true" />
+          </button>
+        )}
         {showBack && <button className="icon-button title-bar__back" type="button" aria-label={copy.back} title={copy.back} onClick={onBack}><ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
         <div className="brand-lockup">
           <span className="brand-lockup__name">NatsumeNote <span className="brand-lockup__version" aria-label={`当前版本 ${APP_DISPLAY_VERSION}`}>{APP_DISPLAY_VERSION}</span></span>
