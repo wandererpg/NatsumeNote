@@ -47,6 +47,7 @@ export function JournalBlockBody({
   if (block.type === 'quote') {
     return (
       <div className="journal-block__quote-content" style={{ borderLeftColor: block.accentColor }}>
+        <span className="journal-block__quote-mark" aria-hidden="true">“</span>
         <textarea
           readOnly={block.locked}
           className="journal-block__quote-input"
@@ -91,9 +92,11 @@ export function JournalBlockBody({
   if (block.type === 'track') {
     return (
       <div className="journal-block__track-content">
-        <div className="journal-block__track-disc"><Music2 size={24} /></div>
+        <div className="journal-block__track-disc">
+          <Music2 size={19} />
+        </div>
         <div className="journal-block__track-copy">
-          <span>音乐片段</span>
+          <span>原声记忆</span>
           <strong>{track?.displayName ?? '未找到曲目'}</strong>
           <small>{formatTrackTime(block.startTime)}</small>
         </div>
@@ -107,7 +110,7 @@ export function JournalBlockBody({
               onPlayTrack(track);
               if (block.startTime !== null) window.setTimeout(() => onSeekTo(block.startTime ?? 0), 100);
             }}
-          ><Play size={15} fill="currentColor" /></button>
+          ><Play size={14} fill="currentColor" /></button>
         )}
         <input
           readOnly={block.locked}

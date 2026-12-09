@@ -31,6 +31,8 @@ import { useLibraryStore } from './stores/libraryStore';
 import { usePlayerStore } from './stores/playerStore';
 import { useUiStore } from './stores/uiStore';
 import { toAppearanceStyle } from './theme/appearance';
+import { readCachedAppearance, writeCachedAppearance } from './theme/appearance-cache';
+import { runThemeTransition } from './theme/theme-transition';
 import { useNavigationMotion } from './hooks/useNavigationMotion';
 
 export interface AppProps {
@@ -72,6 +74,15 @@ interface BulkResultNotice {
   warning?: string;
 }
 
+function initialSettings(): AppSettings {
+  const cached = readCachedAppearance();
+  return cached ? { ...defaultSettings, themeId: cached.themeId, fontColor: cached.fontColor } : defaultSettings;
+}
+
+function cacheAppearance(settings: Pick<AppSettings, 'themeId' | 'fontColor'>) {
+  writeCachedAppearance({ themeId: settings.themeId, fontColor: settings.fontColor ?? null });
+}
+
 type GameViewMode = 'overview' | 'records' | 'tracks' | 'journal';
 
 export default function App({ onPlayTrack, playTrack: playTrackProp, playerState, playerActions, onImport }: AppProps) {
@@ -107,9 +118,11 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
   const scanDialogOpen = useUiStore((state) => state.scanDialogOpen);
   const currentModal = useUiStore((state) => state.currentModal);
 
-  const [settings, setSettings] = useState<AppSettings>(defaultSettings);
+  const [settings, setSettings] = useState<AppSettings>(initialSettings);
   const [appearancePreview, setAppearancePreview] = useState<AppearanceDraft | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const authorizedBackgroundRef = useRef<string | null>(defaultSettings.background.imagePath);
+  const shellRef = useRef<HTMLDivElement>(null);
   const mainContentRef = useRef<HTMLElement>(null);
   const previousQueryRef = useRef<{ context: string; search: string } | null>(null);
   const [welcomeVisible, setWelcomeVisible] = useState(false);
@@ -165,6 +178,7 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
       }
       if (!active) return;
       setSettings(loadedSettings);
+      cacheAppearance(loadedSettings);
       authorizedBackgroundRef.current = loadedSettings.background.imagePath;
       const loadedGames = await loadGames();
       await loadPlaylists();
@@ -415,6 +429,7 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
     storeSetVolume(changes.volume);
     storeSetPlayMode(changes.playMode);
     setSettings((current) => ({ ...current, ...changes }));
+    cacheAppearance(changes);
     authorizedBackgroundRef.current = changes.background.imagePath;
     setAppearancePreview(null);
     const directoryChanged = changes.libraryPath !== settings.libraryPath;
@@ -442,7 +457,12 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
   };
 
   const previewAppearance = (appearance: AppearanceDraft) => {
-    setAppearancePreview(appearance);
+    const currentTheme = (appearancePreview ?? settings).themeId;
+    if (appearance.themeId !== currentTheme) {
+      runThemeTransition(shellRef.current, () => setAppearancePreview(appearance));
+    } else {
+      setAppearancePreview(appearance);
+    }
   };
 
   const selectBackgroundImage = async () => {
@@ -514,7 +534,7 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
   const totalMinutes = useMemo(() => Math.round(tracks.reduce((sum, track) => sum + (track.duration ?? 0), 0) / 60), [tracks]);
 
   return (
-    <div className="app-shell app-shell--archive" data-testid="app-shell" data-theme={effectiveAppearance.themeId} style={toAppearanceStyle(effectiveAppearance)}
+    <div ref={shellRef} className={`app-shell app-shell--archive${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`} data-testid="app-shell" data-theme={effectiveAppearance.themeId} style={toAppearanceStyle(effectiveAppearance)}
       onPointerDownCapture={event => { event.currentTarget.dataset.inputModality = 'pointer'; }}
       onKeyDownCapture={event => { event.currentTarget.dataset.inputModality = 'keyboard'; }}>
       <div className="app-shell__user-background" aria-hidden="true" />
@@ -524,6 +544,8 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
         onSearchChange={setSearchText}
         showBack={Boolean(selectedGame)}
         onBack={returnToShelf}
+        onMenuClick={() => setSidebarCollapsed((value) => !value)}
+        sidebarCollapsed={sidebarCollapsed}
         onImport={handleImport}
         onSettingsClick={() => setCurrentModal('settings')}
       />
@@ -578,22 +600,26 @@ export default function App({ onPlayTrack, playTrack: playTrackProp, playerState
                 ) : undefined}
               />
             ) : (
-              <div className="game-room library-view" key={`${viewKey}:${gameViewMode}`}>
-                <header className="game-room__hero">
-                  <button className="game-room__back" type="button" onClick={returnToShelf}><ArrowLeft size={16} aria-hidden="true" />游戏仓库</button>
-                  <div className="game-room__identity">
-                    <h1>{selectedGame.name}</h1>
-                    <span><Disc3 size={13} aria-hidden="true" />{selectedGame.trackCount} 首曲目</span>
-                  </div>
-                  <button className="button button--ghost game-room__edit" type="button" onClick={() => { void openGameEditor(selectedGame); }}><Pencil size={14} aria-hidden="true" />编辑作品</button>
-                </header>
+              <div className={`game-room game-room--${gameViewMode} library-view`} key={`${viewKey}:${gameViewMode}`}>
+                <div className="game-room__topbar">
+                  <header className="game-room__hero">
+                    <div className="game-room__identity">
+                      <button className="game-room__back" type="button" onClick={returnToShelf}><ArrowLeft size={14} aria-hidden="true" />游戏仓库</button>
+                      <div className="game-room__title-row">
+                        <h1>{selectedGame.name}</h1>
+                        <span className="game-room__count"><Disc3 size={13} aria-hidden="true" />{selectedGame.trackCount} 首曲目</span>
+                      </div>
+                    </div>
+                    <button className="button button--ghost game-room__edit" type="button" onClick={() => { void openGameEditor(selectedGame); }}><Pencil size={14} aria-hidden="true" />编辑作品</button>
+                  </header>
 
-                <nav className="game-room__tabs" aria-label="作品空间">
-                  <button type="button" aria-label="打开作品资料" className={gameViewMode === 'overview' ? 'is-active' : ''} aria-current={gameViewMode === 'overview' ? 'page' : undefined} onClick={() => setGameViewMode('overview')}><Info size={15} aria-hidden="true" />作品资料</button>
-                  <button type="button" aria-label="打开游玩记录" className={gameViewMode === 'records' ? 'is-active' : ''} aria-current={gameViewMode === 'records' ? 'page' : undefined} onClick={() => setGameViewMode('records')}><Clock3 size={15} aria-hidden="true" />游玩记录</button>
-                  <button type="button" aria-label="打开音乐空间" className={gameViewMode === 'tracks' ? 'is-active' : ''} aria-current={gameViewMode === 'tracks' ? 'page' : undefined} onClick={() => setGameViewMode('tracks')}><Music2 size={15} aria-hidden="true" />音乐</button>
-                  <button type="button" aria-label="打开手账空间" className={gameViewMode === 'journal' ? 'is-active' : ''} aria-current={gameViewMode === 'journal' ? 'page' : undefined} onClick={() => setGameViewMode('journal')}><BookOpen size={15} aria-hidden="true" />手账</button>
-                </nav>
+                  <nav className="game-room__tabs" aria-label="作品空间">
+                    <button type="button" aria-label="打开作品资料" className={gameViewMode === 'overview' ? 'is-active' : ''} aria-current={gameViewMode === 'overview' ? 'page' : undefined} onClick={() => setGameViewMode('overview')}><Info size={15} aria-hidden="true" />作品资料</button>
+                    <button type="button" aria-label="打开游玩记录" className={gameViewMode === 'records' ? 'is-active' : ''} aria-current={gameViewMode === 'records' ? 'page' : undefined} onClick={() => setGameViewMode('records')}><Clock3 size={15} aria-hidden="true" />游玩记录</button>
+                    <button type="button" aria-label="打开音乐空间" className={gameViewMode === 'tracks' ? 'is-active' : ''} aria-current={gameViewMode === 'tracks' ? 'page' : undefined} onClick={() => setGameViewMode('tracks')}><Music2 size={15} aria-hidden="true" />音乐</button>
+                    <button type="button" aria-label="打开手账空间" className={gameViewMode === 'journal' ? 'is-active' : ''} aria-current={gameViewMode === 'journal' ? 'page' : undefined} onClick={() => setGameViewMode('journal')}><BookOpen size={15} aria-hidden="true" />手账</button>
+                  </nav>
+                </div>
 
                 {gameViewMode === 'overview' && <GameOverview key={selectedGame.id} game={selectedGame} metadata={selectedGameMetadata} loading={isLoadingGameMetadata} error={gameMetadataError} onEdit={() => { void openGameEditor(selectedGame); }} onTranslateSummary={(source) => translateGameSummary(selectedGame.id, source)} onSelectTag={tag => { gameTagFilter.toggle(tag); returnToShelf(); }} />}
 

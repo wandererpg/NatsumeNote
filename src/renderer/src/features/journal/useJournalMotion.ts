@@ -23,14 +23,14 @@ export function useJournalMotion(
     const animations: JSAnimation[] = [];
     if (changedPage) {
       animations.push(animate(stage.current, {
-        opacity: [0.45, 1], y: [10, 0], duration: 220, ease: 'outCubic',
+        opacity: [0.42, 1], y: [12, 0], duration: 280, ease: 'outQuint',
       }));
     } else {
       stage.current.querySelectorAll<HTMLElement>('[data-journal-block]').forEach(element => {
         if (!added.includes(element.dataset.journalBlock ?? '')) return;
         const surface = element.querySelector<HTMLElement>('.journal-block__surface');
         if (surface) animations.push(animate(surface, {
-          opacity: [0.25, 1], scale: [0.96, 1], duration: 200, ease: 'outCubic',
+          opacity: [0.2, 1], scale: [0.94, 1], duration: 240, ease: 'outQuint',
         }));
       });
     }
@@ -45,7 +45,7 @@ export function useJournalMotion(
   useLayoutEffect(() => {
     const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!inspectorOpen || !inspector.current || !preference || preference.matches) return;
-    const animation = animate(inspector.current, { opacity: [0.4, 1], x: [8, 0], duration: 180, ease: 'outCubic' });
+    const animation = animate(inspector.current, { opacity: [0.35, 1], x: [12, 0], duration: 220, ease: 'outQuint' });
     const stop = () => animation.revert();
     const onChange = () => { if (preference.matches) stop(); };
     preference.addEventListener('change', onChange);
