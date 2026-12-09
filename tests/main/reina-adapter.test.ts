@@ -283,6 +283,43 @@ function expectAdapterError(run: () => unknown, code: ReinaErrorCode): ReinaAdap
 }
 
 describe('ReinaAdapter 连接与 schema 核对', () => {
+  it('兼容 cover_assets 第 23 次迁移，保留分钟统计并且不修改来源', () => {
+    const file = createDb('cover-assets-23.db', (db) => {
+      // Synthetic post-migration layout: cover_assets table and removed custom_data.image
+      // do not change the play-session columns or recorded duration units.
+      db.exec(`
+        CREATE TABLE cover_assets (
+          id TEXT PRIMARY KEY NOT NULL,
+          game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+          kind TEXT NOT NULL CHECK(kind IN ('cloud', 'custom')),
+          source TEXT,
+          original_url TEXT,
+          extension TEXT,
+          legacy_filename TEXT UNIQUE
+        )
+      `);
+      insertGame(db, 1, { name: '合成封面迁移作品', tags: ['纯爱'] });
+      insertSource(db, 1, 'bgm', '10001', { name: '来源作品', tags: ['校园'] });
+      db.prepare("INSERT INTO cover_assets(id, game_id, kind, source, original_url) VALUES ('019a0000-0000-7000-8000-000000000001', 1, 'cloud', 'bgm', 'https://example.com/cover.jpg')").run();
+      insertSession(db, 1, 1, 1000, 4600, 15);
+      insertStats(db, 1, 120, 4, 4600);
+    }, {
+      migrations: [...REAL_MIGRATIONS, 'm20261006_000022_nextmoe_oauth', 'm20261106_000023_cover_assets'],
+    });
+    const before = fs.readFileSync(file);
+    const adapter = new ReinaAdapter(file);
+    try {
+      expect(adapter.connection()).toMatchObject({ readable: true, liveSession: false });
+      expect(adapter.connection().schemaProfile).toContain('m20261106_000023_cover_assets');
+      expect(adapter.games()).toEqual([expect.objectContaining({ id: 1, name: '合成封面迁移作品' })]);
+      expect(adapter.sessions(1)).toEqual([expect.objectContaining({ recordedMinutes: 15, recordedDurationSeconds: 900 })]);
+      expect(adapter.stats(1)).toMatchObject({ sourceTotalMinutes: 120, sessionTotalMinutes: 15 });
+    } finally {
+      adapter.close();
+    }
+    expect(fs.readFileSync(file)).toEqual(before);
+  });
+
   it('兼容 NextMoe 第 22 次迁移，保留分钟统计并且不修改来源', () => {
     const file = createDb('nextmoe-22.db', (db) => {
       // Synthetic post-migration layout: OAuth storage and detached Kun IDs
