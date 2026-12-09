@@ -10,6 +10,9 @@ export default defineConfig({
   preload: { plugins: [externalizeDepsPlugin()] },
   renderer: {
     root: resolve(__dirname, 'src/renderer'),
+    server: {
+      host: '127.0.0.1',
+    },
     plugins: [react()],
   },
 });
