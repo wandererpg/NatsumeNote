@@ -97,4 +97,38 @@ describe('ReinaPlayChart', () => {
     await waitFor(() => expect(screen.getByText('1 小时 30 分钟')).toBeTruthy());
     expect(screen.getByText('2026/10/21')).toBeTruthy();
   });
+
+  it('connects multi-day timeline points with a smooth monotone cubic curve without dipping below zero', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 640, height: 260, top: 0, left: 0, right: 640, bottom: 260, x: 0, y: 0,
+      toJSON: () => ({}),
+    });
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    const { container } = render(
+      <ReinaPlayChart
+        sessions={[
+          session(new Date(2026, 9, 20, 21).toISOString(), 120, 1),
+          session(new Date(2026, 9, 22, 21).toISOString(), 45, 2),
+          session(new Date(2026, 9, 23, 21).toISOString(), 90, 3),
+        ]}
+      />,
+    );
+    const curve = container.querySelector('.recharts-line-curve');
+    const pathData = curve?.getAttribute('d') ?? '';
+    expect(pathData).toContain('C');
+    const dots = [...container.querySelectorAll('.recharts-line-dot')];
+    expect(dots).toHaveLength(4);
+    const zeroDotY = Number(dots[1].getAttribute('cy'));
+    const yCoords = [...pathData.matchAll(/[MC]\s*([-\d.]+),([-\d.]+)(?:,([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+))?/g)]
+      .flatMap((match) => [match[2], match[4], match[6]].filter(Boolean).map(Number));
+    expect(yCoords.length).toBeGreaterThan(4);
+    for (const y of yCoords) {
+      expect(y).toBeLessThanOrEqual(zeroDotY + 0.01);
+    }
+    expect(container.querySelector('.recharts-area-area')).toBeTruthy();
+  });
 });

@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ReinaSession } from '../../../../shared/reina';
 import { formatMinutes } from './reina-format';
 import { buildDailyPlayData, playDayLabel, type DailyPlayPoint } from './reina-play-chart';
@@ -23,6 +23,7 @@ function PlayTooltip({ active, payload }: PlayTooltipProps) {
 
 export function ReinaPlayChart({ sessions }: { sessions: ReinaSession[] }) {
   const headingId = useId();
+  const areaFillId = `reina-play-area-${headingId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const data = useMemo(() => buildDailyPlayData(sessions), [sessions]);
   const first = data[0];
   const last = data[data.length - 1];
@@ -38,12 +39,19 @@ export function ReinaPlayChart({ sessions }: { sessions: ReinaSession[] }) {
       ) : (
         <div className="reina-play-chart__plot">
           <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 640, height: 260 }}>
-            <LineChart
+            <ComposedChart
               data={data}
               margin={{ top: 18, right: 16, bottom: 6, left: 0 }}
               accessibilityLayer
               aria-label="每日游玩时长折线图，使用左右方向键查看每天的时长"
             >
+              <defs>
+                <linearGradient id={areaFillId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--teal-0)" stopOpacity={0.24} />
+                  <stop offset="72%" stopColor="var(--teal-0)" stopOpacity={0.06} />
+                  <stop offset="100%" stopColor="var(--teal-0)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
               <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 5" />
               <XAxis
                 dataKey="day"
@@ -73,17 +81,29 @@ export function ReinaPlayChart({ sessions }: { sessions: ReinaSession[] }) {
                 cursor={{ stroke: 'var(--line-strong)', strokeDasharray: '4 4' }}
                 isAnimationActive={false}
               />
+              <Area
+                type="monotone"
+                dataKey="minutes"
+                stroke="none"
+                fill={`url(#${areaFillId})`}
+                dot={false}
+                activeDot={false}
+                tooltipType="none"
+                isAnimationActive={false}
+              />
               <Line
-                type="linear"
+                type="monotone"
                 dataKey="minutes"
                 name="游玩时长"
                 stroke="var(--teal-0)"
                 strokeWidth={2.5}
-                dot={data.length <= 45 ? { r: 3, strokeWidth: 2, fill: 'var(--ink-1)' } : false}
-                activeDot={{ r: 5, strokeWidth: 3, stroke: 'var(--ink-1)', fill: 'var(--teal-0)' }}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                dot={data.length <= 45 ? { r: 3.5, strokeWidth: 2, fill: 'var(--ink-1)' } : false}
+                activeDot={{ r: 5.5, strokeWidth: 3, stroke: 'var(--ink-1)', fill: 'var(--teal-0)' }}
                 isAnimationActive={false}
               />
-            </LineChart>
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       )}
